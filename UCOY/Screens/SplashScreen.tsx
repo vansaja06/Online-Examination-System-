@@ -10,7 +10,6 @@ const { width, height } = Dimensions.get('window');
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
 export default function SplashScreen({ navigation }: Props) {
-
   const hasNavigated = useRef(false); // 🔥 cegah double navigate
 
   const checkLogin = async () => {
@@ -18,23 +17,23 @@ export default function SplashScreen({ navigation }: Props) {
     hasNavigated.current = true;
 
     try {
-      const user = await AsyncStorage.getItem("user");
+      const user = await AsyncStorage.getItem('user');
 
       if (user) {
         const parsed = JSON.parse(user);
 
-        if (parsed.role === "guru") {
-          navigation.replace("Guru");
-        } else if (parsed.role === "siswa") {
-          navigation.replace("Siswa");
+        if (parsed.role === 'guru') {
+          navigation.replace('Guru');
+        } else if (parsed.role === 'siswa') {
+          navigation.replace('Siswa');
         } else {
-          navigation.replace("Guru");
+          navigation.replace('Guru');
         }
       } else {
-        navigation.replace("Onboarding");
+        navigation.replace('Onboarding');
       }
     } catch (error) {
-      navigation.replace("Onboarding");
+      navigation.replace('Onboarding');
     }
   };
 
@@ -52,7 +51,6 @@ export default function SplashScreen({ navigation }: Props) {
         disableFocus={true}
         playInBackground={false}
         playWhenInactive={false}
-
         // ✅ cukup pakai ini saja
         onEnd={checkLogin}
       />

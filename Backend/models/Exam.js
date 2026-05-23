@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const soalSchema = new mongoose.Schema({
   pertanyaan: String,
@@ -56,9 +56,9 @@ const examSchema = new mongoose.Schema(
       default: 0,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-const Exam = mongoose.model("Exam", examSchema);
+const Exam = mongoose.model('Exam', examSchema);
 
 export default Exam;

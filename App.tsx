@@ -60,12 +60,11 @@ export type RootStackParamList = {
   ScanQR: undefined;
 };
 
-
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 // ================= DEEP LINK CONFIG =================
 const linking = {
-  prefixes: ['ucoyapp://'], // 
+  prefixes: ['ucoyapp://'], //
   config: {
     screens: {
       ResetPassword: 'reset-password/:token',
@@ -75,7 +74,6 @@ const linking = {
 
 // ================= APP =================
 export default function App() {
-
   return (
     <NavigationContainer linking={linking}>
       <Stack.Navigator
@@ -98,7 +96,6 @@ export default function App() {
         <Stack.Screen name="EditProfileSiswa" component={EditProfileSiswa} />
         <Stack.Screen name="DetailUjian" component={DetailUjian} />
         <Stack.Screen name="ScanQR" component={ScanQR} />
-
       </Stack.Navigator>
     </NavigationContainer>
   );

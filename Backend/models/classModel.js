@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const classSchema = new mongoose.Schema(
   {
@@ -20,25 +20,25 @@ const classSchema = new mongoose.Schema(
 
     guruId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
     },
 
- siswa: [
-  {
-    id: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-    },
+    siswa: [
+      {
+        id: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'User',
+        },
 
-    nama: {
-      type: String,
-    },
-  },
-],
+        nama: {
+          type: String,
+        },
+      },
+    ],
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-export default mongoose.model("Class", classSchema);
+export default mongoose.model('Class', classSchema);

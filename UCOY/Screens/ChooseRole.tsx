@@ -55,16 +55,16 @@ const saveSiswaProfileLocal = async (userData: any) => {
 
   if (!finalEmail) return;
 
-const profileData = {
-  nama: userData.nama || '',
-  nis: userData.nis || '',
-  phone: userData.phone || '',
-  tanggal: userData.tanggal || '',
-  gender: userData.gender || '',
-  kelas: userData.kelas || '',
-  jurusan: userData.jurusan || '',
-  avatar: userData.avatar || '',
-};
+  const profileData = {
+    nama: userData.nama || '',
+    nis: userData.nis || '',
+    phone: userData.phone || '',
+    tanggal: userData.tanggal || '',
+    gender: userData.gender || '',
+    kelas: userData.kelas || '',
+    jurusan: userData.jurusan || '',
+    avatar: userData.avatar || '',
+  };
 
   await AsyncStorage.setItem(
     getProfileKeyByEmail(finalEmail),
@@ -105,8 +105,9 @@ export default function ChooseRole() {
           if (parsed.role === 'siswa') {
             const finalEmail = normalizeEmail(parsed.email);
 
-            const { savedProfile, savedAvatar } =
-              await getSavedSiswaProfile(finalEmail);
+            const { savedProfile, savedAvatar } = await getSavedSiswaProfile(
+              finalEmail,
+            );
 
             const finalUser = {
               ...parsed,
@@ -237,7 +238,11 @@ export default function ChooseRole() {
         ]}
       />
 
-      <Image source={require('./mata.png')} style={styles.eye} resizeMode="contain" />
+      <Image
+        source={require('./mata.png')}
+        style={styles.eye}
+        resizeMode="contain"
+      />
 
       <View style={styles.content}>
         <Text style={styles.title}>Halo Sobat Ucoy!</Text>
@@ -419,8 +424,9 @@ function RegisterView({ onClose, onSwitch, role, navigation }: any) {
       };
 
       if (userData.role === 'siswa') {
-        const { savedProfile, savedAvatar } =
-          await getSavedSiswaProfile(finalEmail);
+        const { savedProfile, savedAvatar } = await getSavedSiswaProfile(
+          finalEmail,
+        );
 
         userData = {
           ...userData,
@@ -559,8 +565,9 @@ function LoginView({ onClose, onSwitch, onForgot, navigation }: any) {
       };
 
       if (userData.role === 'siswa') {
-        const { savedProfile, savedAvatar } =
-          await getSavedSiswaProfile(finalEmail);
+        const { savedProfile, savedAvatar } = await getSavedSiswaProfile(
+          finalEmail,
+        );
 
         userData = {
           ...userData,
@@ -660,11 +667,14 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
     if (!email) return Alert.alert('Oops', 'Email harus diisi.');
 
     try {
-      const res = await fetch('http://localhost:5000/api/users/forgot-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
+      const res = await fetch(
+        'http://localhost:5000/api/users/forgot-password',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        },
+      );
 
       const data = await res.json();
 
@@ -717,11 +727,14 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
     if (!password) return Alert.alert('Oops', 'Password harus diisi.');
 
     try {
-      const res = await fetch('http://localhost:5000/api/users/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, token, password }),
-      });
+      const res = await fetch(
+        'http://localhost:5000/api/users/reset-password',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, token, password }),
+        },
+      );
 
       const data = await res.json();
 

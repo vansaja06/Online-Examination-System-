@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -27,20 +27,20 @@ export default function Formbuatsoal({ navigation, route }: any) {
   const [jumlahSoal, setJumlahSoal] = useState('');
 
   useEffect(() => {
-  const focusListener = navigation.addListener("focus", () => {
-    Orientation.lockToPortrait();
-  });
+    const focusListener = navigation.addListener('focus', () => {
+      Orientation.lockToPortrait();
+    });
 
-  const blurListener = navigation.addListener("blur", () => {
-    Orientation.unlockAllOrientations();
-  });
+    const blurListener = navigation.addListener('blur', () => {
+      Orientation.unlockAllOrientations();
+    });
 
-  return () => {
-    focusListener();
-    blurListener();
-    Orientation.unlockAllOrientations();
-  };
-}, [navigation]);
+    return () => {
+      focusListener();
+      blurListener();
+      Orientation.unlockAllOrientations();
+    };
+  }, [navigation]);
 
   // ✅ SATU handleNext saja
   const isValidTime = (time: string) => {
@@ -69,7 +69,7 @@ export default function Formbuatsoal({ navigation, route }: any) {
       judul,
       tanggal,
       waktu,
-     durasi: parseInt(durasi),
+      durasi: parseInt(durasi),
     });
   };
   return (

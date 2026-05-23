@@ -88,9 +88,9 @@ export default function EditProfileSiswa({ navigation }: any) {
 
   const [gender, setGender] = useState('Laki-Laki');
   const [kelas, setKelas] = useState('');
-const [jurusan, setJurusan] = useState('');
+  const [jurusan, setJurusan] = useState('');
 
-const [selectedAvatar, setSelectedAvatar] = useState('');
+  const [selectedAvatar, setSelectedAvatar] = useState('');
 
   const screenHeight = Dimensions.get('window').height;
 
@@ -119,11 +119,7 @@ const [selectedAvatar, setSelectedAvatar] = useState('');
         const finalUser = {
           ...parsed,
           ...savedProfile,
-          avatar:
-  savedAvatar ||
-  savedProfile.avatar ||
-  parsed.avatar ||
-  '',
+          avatar: savedAvatar || savedProfile.avatar || parsed.avatar || '',
         };
 
         setUser(finalUser);
@@ -251,14 +247,12 @@ const [selectedAvatar, setSelectedAvatar] = useState('');
 
       {/* PROFILE */}
       <View style={styles.topSection}>
-       <Image
-  source={
-    selectedAvatar
-      ? { uri: selectedAvatar }
-      : require('./profile.png')
-  }
-  style={styles.profileImage}
-/>
+        <Image
+          source={
+            selectedAvatar ? { uri: selectedAvatar } : require('./profile.png')
+          }
+          style={styles.profileImage}
+        />
 
         <Text style={styles.profileName}>{nama || 'Siswa'}</Text>
       </View>
@@ -388,17 +382,17 @@ const [selectedAvatar, setSelectedAvatar] = useState('');
 
               <View style={styles.pickerContainer}>
                 <Picker
-  selectedValue={kelas}
-  onValueChange={itemValue => setKelas(itemValue)}
->
-  <Picker.Item label="Pilih Kelas" value="" />
+                  selectedValue={kelas}
+                  onValueChange={itemValue => setKelas(itemValue)}
+                >
+                  <Picker.Item label="Pilih Kelas" value="" />
 
-  <Picker.Item label="10 SMK" value="10 SMK" />
+                  <Picker.Item label="10 SMK" value="10 SMK" />
 
-  <Picker.Item label="11 SMK" value="11 SMK" />
+                  <Picker.Item label="11 SMK" value="11 SMK" />
 
-  <Picker.Item label="12 SMK" value="12 SMK" />
-</Picker>
+                  <Picker.Item label="12 SMK" value="12 SMK" />
+                </Picker>
               </View>
             </View>
 
@@ -407,17 +401,17 @@ const [selectedAvatar, setSelectedAvatar] = useState('');
 
               <View style={styles.pickerContainer}>
                 <Picker
-  selectedValue={jurusan}
-  onValueChange={itemValue => setJurusan(itemValue)}
->
-  <Picker.Item label="Pilih Jurusan" value="" />
+                  selectedValue={jurusan}
+                  onValueChange={itemValue => setJurusan(itemValue)}
+                >
+                  <Picker.Item label="Pilih Jurusan" value="" />
 
-  <Picker.Item label="PPLG" value="PPLG" />
+                  <Picker.Item label="PPLG" value="PPLG" />
 
-  <Picker.Item label="TJKT" value="TJKT" />
+                  <Picker.Item label="TJKT" value="TJKT" />
 
-  <Picker.Item label="DKV" value="DKV" />
-</Picker>
+                  <Picker.Item label="DKV" value="DKV" />
+                </Picker>
               </View>
             </View>
           </View>

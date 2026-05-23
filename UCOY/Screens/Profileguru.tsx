@@ -17,20 +17,20 @@ export default function Profileguru({ navigation }: any) {
   const [user, setUser] = useState<any>(null);
 
   useEffect(() => {
-  const focusListener = navigation.addListener('focus', () => {
-    Orientation.lockToPortrait();
-  });
+    const focusListener = navigation.addListener('focus', () => {
+      Orientation.lockToPortrait();
+    });
 
-  const blurListener = navigation.addListener('blur', () => {
-    Orientation.unlockAllOrientations();
-  });
+    const blurListener = navigation.addListener('blur', () => {
+      Orientation.unlockAllOrientations();
+    });
 
-  return () => {
-    focusListener();
-    blurListener();
-    Orientation.unlockAllOrientations();
-  };
-}, [navigation]);
+    return () => {
+      focusListener();
+      blurListener();
+      Orientation.unlockAllOrientations();
+    };
+  }, [navigation]);
 
   useEffect(() => {
     const loadUser = async () => {

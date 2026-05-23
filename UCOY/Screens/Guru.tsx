@@ -13,12 +13,7 @@ import {
 import Svg, { Rect } from 'react-native-svg';
 import Footerguru from '../Components/Footerguru';
 import { Dimensions } from 'react-native';
-import {
-  Users,
-  BookOpen,
-  Bell,
-  Search
-} from 'lucide-react-native';
+import { Users, BookOpen, Bell, Search } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Orientation from 'react-native-orientation-locker';
 import { useEffect, useState } from 'react';
@@ -40,201 +35,172 @@ export default function Guru({ navigation }: any) {
   const [kelas, setKelas] = useState<KelasType[]>([]);
   const [searchText, setSearchText] = useState('');
 
-  const filteredKelas = kelas.filter((item) => {
-  const keyword = searchText.toLowerCase();
+  const filteredKelas = kelas.filter(item => {
+    const keyword = searchText.toLowerCase();
 
-  return (
-    item.namaKelas?.toLowerCase().includes(keyword) ||
-    item.mapel?.toLowerCase().includes(keyword)
-  );
-});
-
-useEffect(() => {
-  const focusListener = navigation.addListener('focus', () => {
-    Orientation.lockToPortrait();
-  });
-
-  const blurListener = navigation.addListener('blur', () => {
-    Orientation.unlockAllOrientations();
-  });
-
-  return () => {
-    focusListener();
-    blurListener();
-    Orientation.unlockAllOrientations();
-  };
-}, [navigation]);
-
-  const loadKelas = async () => {
-  try {
-    const savedUser = await AsyncStorage.getItem("user");
-
-    console.log("USER:", savedUser);
-
-    const parsedUser = JSON.parse(savedUser || "{}");
-
-    console.log("USER ID:", parsedUser._id);
-
-    const response = await fetch(
-      `http://localhost:5000/api/class/classes/${parsedUser._id}`
+    return (
+      item.namaKelas?.toLowerCase().includes(keyword) ||
+      item.mapel?.toLowerCase().includes(keyword)
     );
-
-    console.log("STATUS:", response.status);
-
-    const data = await response.json();
-
-    console.log("DATA:", data);
-
-    setKelas(data);
-  } catch (err) {
-    console.log("Gagal load kelas:", err);
-  }
-};
+  });
 
   useEffect(() => {
-  const loadData = async () => {
-    const savedUser = await AsyncStorage.getItem("user");
+    const focusListener = navigation.addListener('focus', () => {
+      Orientation.lockToPortrait();
+    });
 
-    if (savedUser) {
-      const parsed = JSON.parse(savedUser);
+    const blurListener = navigation.addListener('blur', () => {
+      Orientation.unlockAllOrientations();
+    });
 
-      setNama(parsed.nama);
-      setUser(parsed);
+    return () => {
+      focusListener();
+      blurListener();
+      Orientation.unlockAllOrientations();
+    };
+  }, [navigation]);
+
+  const loadKelas = async () => {
+    try {
+      const savedUser = await AsyncStorage.getItem('user');
+
+      console.log('USER:', savedUser);
+
+      const parsedUser = JSON.parse(savedUser || '{}');
+
+      console.log('USER ID:', parsedUser._id);
+
+      const response = await fetch(
+        `http://localhost:5000/api/class/classes/${parsedUser._id}`,
+      );
+
+      console.log('STATUS:', response.status);
+
+      const data = await response.json();
+
+      console.log('DATA:', data);
+
+      setKelas(data);
+    } catch (err) {
+      console.log('Gagal load kelas:', err);
     }
-
-    await loadKelas();
   };
 
-  const unsubscribe = navigation.addListener("focus", loadData);
+  useEffect(() => {
+    const loadData = async () => {
+      const savedUser = await AsyncStorage.getItem('user');
 
-  return unsubscribe;
-}, [navigation]);
+      if (savedUser) {
+        const parsed = JSON.parse(savedUser);
+
+        setNama(parsed.nama);
+        setUser(parsed);
+      }
+
+      await loadKelas();
+    };
+
+    const unsubscribe = navigation.addListener('focus', loadData);
+
+    return unsubscribe;
+  }, [navigation]);
 
   const formbuatkelas = () => {
     navigation.navigate('formbuatkelas' as never);
   };
 
-  
+  const handleDeleteClass = async (id: string) => {
+    Alert.alert('Hapus Kelas', 'Yakin ingin menghapus kelas ini?', [
+      { text: 'Batal', style: 'cancel' },
+      {
+        text: 'Hapus',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await fetch(`http://localhost:5000/api/class/delete-class/${id}`, {
+              method: 'DELETE',
+            });
 
- const handleDeleteClass = async (id: string) => {
-  Alert.alert('Hapus Kelas', 'Yakin ingin menghapus kelas ini?', [
-    { text: 'Batal', style: 'cancel' },
-    {
-      text: 'Hapus',
-      style: 'destructive',
-      onPress: async () => {
-        try {
-          await fetch(
-            `http://localhost:5000/api/class/delete-class/${id}`,
-            {
-              method: "DELETE",
-            }
-          );
-
-          loadKelas();
-        } catch (error) {
-          console.log('Gagal hapus kelas:', error);
-        }
+            loadKelas();
+          } catch (error) {
+            console.log('Gagal hapus kelas:', error);
+          }
+        },
       },
-    },
-  ]);
-};
+    ]);
+  };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#EEEEF3' }}>
-     
-        <View style={{ flex: 1, backgroundColor: '#EEEEF3' }}>
-          
-
-          {/* 🔵 DROPDOWN / MENU */}
-          {showDropdown && (
-            <TouchableOpacity
-              style={styles.overlay}
-              onPress={() => setShowDropdown(false)}
-              activeOpacity={1}
-            >
-              <View style={styles.dropdown}>
-                <TouchableOpacity
-
-                 
-                >
-                 
-                </TouchableOpacity>
-              </View>
-            </TouchableOpacity>
-          )}
-
-          {/* 🔵 HEADER BARU */}
+      <View style={{ flex: 1, backgroundColor: '#EEEEF3' }}>
+        {/* 🔵 DROPDOWN / MENU */}
+        {showDropdown && (
           <TouchableOpacity
-           
-            style={styles.ellips}
+            style={styles.overlay}
+            onPress={() => setShowDropdown(false)}
+            activeOpacity={1}
           >
-            <Bell color="#fff" />
+            <View style={styles.dropdown}>
+              <TouchableOpacity></TouchableOpacity>
+            </View>
           </TouchableOpacity>
+        )}
 
-          <View style={styles.headerWrapper}>
-            <View style={styles.curve1} />
-            <View style={styles.curve} />
+        {/* 🔵 HEADER BARU */}
+        <TouchableOpacity style={styles.ellips}>
+          <Bell color="#fff" />
+        </TouchableOpacity>
 
-            <Svg height={HEADER_HEIGHT} width={width}>
-              <Rect
-                x="0"
-                y="0"
-                width={width}
-                height={HEADER_HEIGHT}
-                fill="#1D1A9B"
-              />
-            </Svg>
+        <View style={styles.headerWrapper}>
+          <View style={styles.curve1} />
+          <View style={styles.curve} />
 
-            <View style={styles.profileContainer}>
-             <Image
-                source={
-                  user?.avatar
-                    ? { uri: user.avatar }
-                    : require("./profile.png")
-                }
-                style={styles.profileImage}
-              />
+          <Svg height={HEADER_HEIGHT} width={width}>
+            <Rect
+              x="0"
+              y="0"
+              width={width}
+              height={HEADER_HEIGHT}
+              fill="#1D1A9B"
+            />
+          </Svg>
 
+          <View style={styles.profileContainer}>
+            <Image
+              source={
+                user?.avatar ? { uri: user.avatar } : require('./profile.png')
+              }
+              style={styles.profileImage}
+            />
 
-              <View style={styles.textContainer}>
-                <Text style={styles.welcomeText}>{nama}</Text>
-                <Text style={styles.subWelcomeText}>Ayo Buat Soal !</Text>
-              </View>
+            <View style={styles.textContainer}>
+              <Text style={styles.welcomeText}>{nama}</Text>
+              <Text style={styles.subWelcomeText}>Ayo Buat Soal !</Text>
             </View>
           </View>
+        </View>
 
-          {/* 🔵search BOX */}
-          <View style={styles.statsContainer}>
-            <View style={styles.searchBox}>
-  <Search
-    size={20}
-    color="#888"
-    style={styles.searchlogo}
-    
-  />
+        {/* 🔵search BOX */}
+        <View style={styles.statsContainer}>
+          <View style={styles.searchBox}>
+            <Search size={20} color="#888" style={styles.searchlogo} />
 
-  <TextInput
-    placeholder="Cari kelas mu..."
-    placeholderTextColor="#888"
-    style={styles.searchInput}
-    value={searchText}
-  onChangeText={setSearchText}
-  />
-</View>
-            
-             </View>
+            <TextInput
+              placeholder="Cari kelas mu..."
+              placeholderTextColor="#888"
+              style={styles.searchInput}
+              value={searchText}
+              onChangeText={setSearchText}
+            />
+          </View>
+        </View>
 
-           
-
- <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 100 }}
-      >
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingBottom: 100 }}
+        >
           {/* SECTION JIKA BELUM ADA KELAS */}
           {kelas.length === 0 && (
             <>
-
-            
               <View style={styles.boxbuatsoal}>
                 <View style={styles.icon}>
                   <Users size={32} color="#1D1A9B" strokeWidth={2.5} />
@@ -307,7 +273,8 @@ useEffect(() => {
                   <View style={styles.textBox}>
                     <Text style={styles.title}>Jadwalkan Ujian</Text>
                     <Text style={styles.desc}>
-                      Atur jadwal dan durasi ujian, lalu publikasikan untuk siswa.
+                      Atur jadwal dan durasi ujian, lalu publikasikan untuk
+                      siswa.
                     </Text>
                   </View>
                 </View>
@@ -352,15 +319,15 @@ useEffect(() => {
               <Text style={[styles.anjay, { marginTop: 20 }]}>Kelas</Text>
 
               {filteredKelas.length === 0 && (
-  <Text style={styles.emptySearchText}>
-    Kelas tidak ditemukan
-  </Text>
-)}
+                <Text style={styles.emptySearchText}>
+                  Kelas tidak ditemukan
+                </Text>
+              )}
 
-             {filteredKelas.map((item, index) => (
+              {filteredKelas.map((item, index) => (
                 <View key={index} style={styles.classCard}>
                   <Image
-                    source={require("./123.png")}
+                    source={require('./123.png')}
                     style={styles.numberImage}
                   />
 
@@ -369,17 +336,14 @@ useEffect(() => {
                       {item.mapel} Kelas {item.namaKelas}
                     </Text>
                     <Text style={styles.subText}>
-                      {Array.isArray(item.siswa)
-                        ? item.siswa.length
-                        : 0}{' '}
-                      Siswa
+                      {Array.isArray(item.siswa) ? item.siswa.length : 0} Siswa
                     </Text>
                   </View>
 
                   <TouchableOpacity
                     style={styles.kelolaBtn}
                     onPress={() =>
-                      navigation.navigate("DetailKelasGuru", { kelas: item })
+                      navigation.navigate('DetailKelasGuru', { kelas: item })
                     }
                   >
                     <Text style={styles.kelolaText}>Kelola</Text>
@@ -388,44 +352,40 @@ useEffect(() => {
               ))}
             </>
           )}
-        
-      </ScrollView>
+        </ScrollView>
 
-      <View style={styles.footerFixed}>
-        <Footerguru activeTab="home" />
-      </View>
-
+        <View style={styles.footerFixed}>
+          <Footerguru activeTab="home" />
+        </View>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-
-numberImage: {
-  width: 40,
-  height: 60,
-  resizeMode: "contain",
-},
-
+  numberImage: {
+    width: 40,
+    height: 60,
+    resizeMode: 'contain',
+  },
 
   headerWrapper: {
-  height: HEADER_HEIGHT,
-  borderBottomLeftRadius: 40,
-  borderBottomRightRadius: 40,
-  overflow: 'hidden',
-   backgroundColor: '#1D1A9B',
-},
+    height: HEADER_HEIGHT,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+    overflow: 'hidden',
+    backgroundColor: '#1D1A9B',
+  },
 
   classCard: {
-  flexDirection: 'row',
-  backgroundColor: '#D3D2FF',
-  padding: 20,
-  borderRadius: 16,
-  marginHorizontal: 20,
-  marginTop: 15,
-  alignItems: 'center',
-},
+    flexDirection: 'row',
+    backgroundColor: '#D3D2FF',
+    padding: 20,
+    borderRadius: 16,
+    marginHorizontal: 20,
+    marginTop: 15,
+    alignItems: 'center',
+  },
 
   mapelText: {
     fontSize: 18,
@@ -481,8 +441,6 @@ numberImage: {
     shadowRadius: 5,
   },
 
-  
-
   ellips: {
     position: 'absolute',
     top: 80,
@@ -492,7 +450,6 @@ numberImage: {
 
   wrapper1: {
     padding: 16,
-   
   },
 
   card: {
@@ -503,7 +460,7 @@ numberImage: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    elevation:3,
+    elevation: 3,
   },
 
   activeCard: {},
@@ -552,7 +509,7 @@ numberImage: {
     padding: 16,
     borderRadius: 18,
     marginTop: 4,
-    elevation:3,
+    elevation: 3,
   },
 
   tipsTitle: {
@@ -722,58 +679,58 @@ numberImage: {
     fontWeight: '500',
   },
 
- statsContainer: {
-  backgroundColor: '#fff',
-  marginHorizontal: 16,
-  marginTop: -52,
-  borderRadius: 22,
+  statsContainer: {
+    backgroundColor: '#fff',
+    marginHorizontal: 16,
+    marginTop: -52,
+    borderRadius: 22,
 
-  paddingHorizontal: 18,
-  paddingVertical: 14,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
 
-  shadowColor: '#000',
-  shadowOffset: {
-    width: 0,
-    height: 2,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+
+    elevation: 3,
+    zIndex: 10,
   },
-  shadowOpacity: 0.05,
-  shadowRadius: 8,
 
-  elevation: 3,
-  zIndex: 10,
-},
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
 
-searchBox: {
-  flexDirection: 'row',
-  alignItems: 'center',
+    backgroundColor: '#F7F8FC',
 
-  backgroundColor: '#F7F8FC',
+    height: 50,
+    borderRadius: 16,
 
-  height: 50,
-  borderRadius: 16,
+    paddingHorizontal: 14,
 
-  paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: '#ECEFFF',
+  },
 
-  borderWidth: 1,
-  borderColor: '#ECEFFF',
-},
+  searchlogo: {
+    marginRight: 8,
+  },
 
-searchlogo: {
-  marginRight: 8,
-},
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    color: '#000',
+    paddingVertical: 0,
+  },
 
-searchInput: {
-  flex: 1,
-  fontSize: 15,
-  color: '#000',
-  paddingVertical: 0,
-},
-
- emptySearchText: {
-  textAlign: 'center',
-  color: '#777',
-  marginTop: 30,
-  fontSize: 15,
-  fontWeight: '500',
-},
+  emptySearchText: {
+    textAlign: 'center',
+    color: '#777',
+    marginTop: 30,
+    fontSize: 15,
+    fontWeight: '500',
+  },
 });

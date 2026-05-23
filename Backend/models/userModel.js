@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema(
   {
@@ -8,39 +8,39 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["guru", "siswa"],
-      default: "siswa",
+      enum: ['guru', 'siswa'],
+      default: 'siswa',
     },
 
     // 🔥 PROFILE
     gender: {
       type: String,
-      default: "Laki-Laki",
+      default: 'Laki-Laki',
     },
 
     avatar: {
       type: String,
-      default: "",
+      default: '',
     },
 
     mapel: {
       type: String,
-      default: "",
+      default: '',
     },
 
     nip: {
       type: String,
-      default: "",
+      default: '',
     },
 
     tanggal: {
       type: String,
-      default: "",
+      default: '',
     },
 
     phone: {
       type: String,
-      default: "",
+      default: '',
     },
 
     resetPasswordToken: {
@@ -51,7 +51,7 @@ const userSchema = new mongoose.Schema(
       type: Date,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-export default mongoose.model("User", userSchema);
+export default mongoose.model('User', userSchema);

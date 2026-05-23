@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,84 +9,81 @@ import {
   Platform,
   StatusBar,
   Image,
-} from "react-native";
-import { ChevronLeft } from "lucide-react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+} from 'react-native';
+import { ChevronLeft } from 'lucide-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Orientation from 'react-native-orientation-locker';
 
-
 export default function FormBuatKelas({ navigation }: any) {
-  
-  const [judul, setJudul] = useState("");
-  const [tingkat, setTingkat] = useState("");
+  const [judul, setJudul] = useState('');
+  const [tingkat, setTingkat] = useState('');
   const isFilled = judul && tingkat;
 
   useEffect(() => {
-  const focusListener = navigation.addListener("focus", () => {
-    Orientation.lockToPortrait();
-  });
+    const focusListener = navigation.addListener('focus', () => {
+      Orientation.lockToPortrait();
+    });
 
-  const blurListener = navigation.addListener("blur", () => {
-    Orientation.unlockAllOrientations();
-  });
+    const blurListener = navigation.addListener('blur', () => {
+      Orientation.unlockAllOrientations();
+    });
 
-  return () => {
-    focusListener();
-    blurListener();
-    Orientation.unlockAllOrientations();
-  };
-}, [navigation]);
+    return () => {
+      focusListener();
+      blurListener();
+      Orientation.unlockAllOrientations();
+    };
+  }, [navigation]);
 
- const simpanKelas = async () => {
-  if (!isFilled) return;
+  const simpanKelas = async () => {
+    if (!isFilled) return;
 
-  try {
-    const user = await AsyncStorage.getItem("user");
+    try {
+      const user = await AsyncStorage.getItem('user');
 
-    const parsedUser = JSON.parse(user || "{}");
+      const parsedUser = JSON.parse(user || '{}');
 
-    console.log("USER CREATE:", parsedUser);
+      console.log('USER CREATE:', parsedUser);
 
-    console.log({
-  mapel: judul,
-  namaKelas: tingkat,
-  guruId: parsedUser._id,
-});
+      console.log({
+        mapel: judul,
+        namaKelas: tingkat,
+        guruId: parsedUser._id,
+      });
 
-    const response = await fetch(
-      "http://localhost:5000/api/class/create-class",
-      {
-        method: "POST",
+      const response = await fetch(
+        'http://localhost:5000/api/class/create-class',
+        {
+          method: 'POST',
 
-        headers: {
-          "Content-Type": "application/json",
+          headers: {
+            'Content-Type': 'application/json',
+          },
+
+          body: JSON.stringify({
+            mapel: judul,
+            namaKelas: tingkat,
+            guruId: parsedUser._id,
+          }),
         },
+      );
 
-        body: JSON.stringify({
-          mapel: judul,
-          namaKelas: tingkat,
-          guruId: parsedUser._id,
-        }),
-      }
-    );
+      const data = await response.json();
 
-    const data = await response.json();
+      console.log('Kelas berhasil dibuat:', data);
 
-    console.log("Kelas berhasil dibuat:", data);
-
-    navigation.goBack();
-  } catch (err) {
-    console.log("Gagal membuat kelas:", err);
-  }  
-};
-
+      navigation.goBack();
+    } catch (err) {
+      console.log('Gagal membuat kelas:', err);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       {/* ===== HEADER WRAPPER ===== */}
       <View style={styles.headerWrapper}>
         <Image
-          source={require("./tulis.png")}
+          source={require('./tulis.png')}
           style={styles.bgImage}
           resizeMode="contain"
         />
@@ -142,7 +139,7 @@ export default function FormBuatKelas({ navigation }: any) {
         <TouchableOpacity
           style={[
             styles.createButton,
-            { backgroundColor: isFilled ? "#1D1A9B" : "#bbb" },
+            { backgroundColor: isFilled ? '#1D1A9B' : '#bbb' },
           ]}
           onPress={simpanKelas}
           disabled={!isFilled}
@@ -157,17 +154,17 @@ export default function FormBuatKelas({ navigation }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f4f6f8",
+    backgroundColor: '#f4f6f8',
   },
 
   headerWrapper: {
-    position: "relative",
+    position: 'relative',
   },
 
   bgImage: {
-    position: "absolute",
+    position: 'absolute',
     top: 10,
-    alignSelf: "center",
+    alignSelf: 'center',
     width: 300,
     height: 300,
     opacity: 0.3,
@@ -176,27 +173,26 @@ const styles = StyleSheet.create({
   },
 
   glow: {
-    position: "absolute",
+    position: 'absolute',
     bottom: -35,
     left: 20,
     right: 20,
     height: 70,
-    backgroundColor: "#1D1A9B",
+    backgroundColor: '#1D1A9B',
     opacity: 0.5,
     borderRadius: 50,
   },
 
   header: {
-    backgroundColor: "#1D1A9B",
+    backgroundColor: '#1D1A9B',
     height: 200,
 
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
 
-    paddingTop:
-      Platform.OS === "android" ? StatusBar.currentHeight : 20,
-    paddingBottom: 100, 
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 20,
+    paddingBottom: 100,
 
     borderBottomLeftRadius: 25,
     borderBottomRightRadius: 25,
@@ -204,25 +200,25 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
 
- side : {
+  side: {
     width: 40,
-    alignItems: "center",
+    alignItems: 'center',
   },
 
   headerTitle: {
-    color: "#fff",
+    color: '#fff',
     fontSize: 23,
-    fontWeight: "500",
+    fontWeight: '500',
   },
 
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: '#fff',
     marginHorizontal: 16,
     marginTop: -70,
     padding: 16,
     borderRadius: 12,
 
-    shadowColor: "#000",
+    shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 8,
@@ -232,7 +228,7 @@ const styles = StyleSheet.create({
 
   cardTitle: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: '600',
     marginBottom: 10,
   },
 
@@ -240,47 +236,47 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 15,
     fontSize: 14,
-    color: "#333",
+    color: '#333',
   },
 
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
+    borderColor: '#ccc',
     borderRadius: 8,
     padding: 10,
     fontSize: 14,
-    backgroundColor: "#fafafa",
+    backgroundColor: '#fafafa',
   },
 
   buttonContainer: {
-    flexDirection: "row",
+    flexDirection: 'row',
     marginHorizontal: 16,
     marginTop: 20,
   },
 
   cancelButton: {
     flex: 1,
-    backgroundColor: "#f8d7da",
+    backgroundColor: '#f8d7da',
     padding: 12,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: 'center',
     marginRight: 10,
   },
 
   cancelText: {
-    color: "#c62828",
-    fontWeight: "500",
+    color: '#c62828',
+    fontWeight: '500',
   },
 
   createButton: {
     flex: 1,
     padding: 12,
     borderRadius: 10,
-    alignItems: "center",
+    alignItems: 'center',
   },
 
   createText: {
-    color: "#fff",
-    fontWeight: "600",
+    color: '#fff',
+    fontWeight: '600',
   },
 });

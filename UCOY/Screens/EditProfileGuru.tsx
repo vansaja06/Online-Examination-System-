@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -13,62 +13,54 @@ import {
   PanResponder,
   Dimensions,
   Alert,
-} from "react-native";
-import {
-  ChevronLeft,
-  Bell,
-  User,
-  Mail,
-  Calendar,
-} from "lucide-react-native";
-import { Picker } from "@react-native-picker/picker";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+} from 'react-native';
+import { ChevronLeft, Bell, User, Mail, Calendar } from 'lucide-react-native';
+import { Picker } from '@react-native-picker/picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Platform } from "react-native";
+import { Platform } from 'react-native';
 
 export default function EditProfileGuru({ navigation }: any) {
   const [user, setUser] = useState<any>(null);
 
-  const [nama, setNama] = useState("");
-  const [email, setEmail] = useState("");
-  const [gender, setGender] = useState("Laki-Laki");
-  const [avatar, setAvatar] = useState("");
+  const [nama, setNama] = useState('');
+  const [email, setEmail] = useState('');
+  const [gender, setGender] = useState('Laki-Laki');
+  const [avatar, setAvatar] = useState('');
 
   // 🔥 tambahan field (biar sesuai UI kamu)
-  const [mapel, setMapel] = useState("");
-  const [nip, setNip] = useState("");
-  const [tanggal, setTanggal] = useState("");
+  const [mapel, setMapel] = useState('');
+  const [nip, setNip] = useState('');
+  const [tanggal, setTanggal] = useState('');
   const [showPicker, setShowPicker] = useState(false);
   const [date, setDate] = useState(new Date());
-  const [phone, setPhone] = useState("");
-  const [countryCode, setCountryCode] = useState("+62");
+  const [phone, setPhone] = useState('');
+  const [countryCode, setCountryCode] = useState('+62');
 
-  const screenHeight = Dimensions.get("window").height;
+  const screenHeight = Dimensions.get('window').height;
   const INITIAL_POSITION = 250;
 
-  const [translateY] = useState(
-    new Animated.Value(INITIAL_POSITION)
-  );
+  const [translateY] = useState(new Animated.Value(INITIAL_POSITION));
 
   // 🔥 LOAD DATA
   useEffect(() => {
     const getUser = async () => {
-      const data = await AsyncStorage.getItem("user");
+      const data = await AsyncStorage.getItem('user');
       if (data) {
         const parsed = JSON.parse(data);
         setUser(parsed);
 
-        setNama(parsed.nama || "");
-        setEmail(parsed.email || "");
-        setGender(parsed.gender || "Laki-Laki");
-        setAvatar(parsed.avatar || "");
+        setNama(parsed.nama || '');
+        setEmail(parsed.email || '');
+        setGender(parsed.gender || 'Laki-Laki');
+        setAvatar(parsed.avatar || '');
 
-        setMapel(parsed.mapel || "");
-        setNip(parsed.nip || "");
-        setTanggal(parsed.tanggal || "");
+        setMapel(parsed.mapel || '');
+        setNip(parsed.nip || '');
+        setTanggal(parsed.tanggal || '');
         if (parsed.phone) {
-          const code = parsed.phone.match(/^\+\d+/)?.[0] || "+62";
-          const number = parsed.phone.replace(code, "");
+          const code = parsed.phone.match(/^\+\d+/)?.[0] || '+62';
+          const number = parsed.phone.replace(code, '');
 
           setCountryCode(code);
           setPhone(number);
@@ -81,49 +73,45 @@ export default function EditProfileGuru({ navigation }: any) {
 
   // 🔥 SAVE DATA
   const handleSave = async () => {
-  try {
-    const response = await fetch(
-      "http://localhost:5000/api/users/update-profile",
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
+    try {
+      const response = await fetch(
+        'http://localhost:5000/api/users/update-profile',
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email,
+            nama,
+            gender,
+            avatar,
+            mapel,
+            nip,
+            tanggal,
+            phone: `${countryCode}${phone}`,
+          }),
         },
-        body: JSON.stringify({
-          email,
-          nama,
-          gender,
-          avatar,
-          mapel,
-          nip,
-          tanggal,
-          phone: `${countryCode}${phone}`,
-        }),
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        Alert.alert('Error', data.message);
+        return;
       }
-    );
 
-    const data = await response.json();
+      // 🔥 update AsyncStorage juga
+      await AsyncStorage.setItem('user', JSON.stringify(data.user));
 
-    if (!response.ok) {
-      Alert.alert("Error", data.message);
-      return;
+      Alert.alert('Success', 'Profile berhasil disimpan');
+
+      navigation.goBack();
+    } catch (error) {
+      console.log(error);
+      Alert.alert('Error', 'Server error');
     }
-
-    // 🔥 update AsyncStorage juga
-    await AsyncStorage.setItem(
-      "user",
-      JSON.stringify(data.user)
-    );
-
-    Alert.alert("Success", "Profile berhasil disimpan");
-
-    navigation.goBack();
-
-  } catch (error) {
-    console.log(error);
-    Alert.alert("Error", "Server error");
-  }
-};
+  };
 
   // 🔥 PAN
   const panResponder = PanResponder.create({
@@ -152,32 +140,30 @@ export default function EditProfileGuru({ navigation }: any) {
   });
 
   const onChangeDate = (event: any, selectedDate: any) => {
-  setShowPicker(false);
+    setShowPicker(false);
 
-  if (selectedDate) {
-    setDate(selectedDate);
+    if (selectedDate) {
+      setDate(selectedDate);
 
-    const day = String(selectedDate.getDate()).padStart(2, "0");
-    const month = String(selectedDate.getMonth() + 1).padStart(2, "0");
-    const year = selectedDate.getFullYear();
+      const day = String(selectedDate.getDate()).padStart(2, '0');
+      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const year = selectedDate.getFullYear();
 
-    setTanggal(`${day}/${month}/${year}`);
-  }
-};
+      setTanggal(`${day}/${month}/${year}`);
+    }
+  };
 
   if (!user) {
     return (
-      <Text style={{ marginTop: 50, textAlign: "center" }}>
-        Loading...
-      </Text>
+      <Text style={{ marginTop: 50, textAlign: 'center' }}>Loading...</Text>
     );
   }
 
   const avatars = [
-   "https://api.dicebear.com/7.x/avataaars/png?seed=guru1",
-    "https://api.dicebear.com/7.x/avataaars/png?seed=guru2",
-    "https://api.dicebear.com/7.x/avataaars/png?seed=guru3",
-    "https://api.dicebear.com/7.x/avataaars/png?seed=guru4",
+    'https://api.dicebear.com/7.x/avataaars/png?seed=guru1',
+    'https://api.dicebear.com/7.x/avataaars/png?seed=guru2',
+    'https://api.dicebear.com/7.x/avataaars/png?seed=guru3',
+    'https://api.dicebear.com/7.x/avataaars/png?seed=guru4',
   ];
 
   return (
@@ -200,11 +186,7 @@ export default function EditProfileGuru({ navigation }: any) {
       {/* FOTO */}
       <View style={styles.topSection}>
         <Image
-          source={
-            avatar
-              ? { uri: avatar }
-              : require("./profile.png")
-          }
+          source={avatar ? { uri: avatar } : require('./profile.png')}
           style={styles.profileImage}
         />
         <Text style={styles.profileName}>{nama}</Text>
@@ -251,10 +233,7 @@ export default function EditProfileGuru({ navigation }: any) {
             <View style={styles.half}>
               <Text style={styles.label}>Gender</Text>
               <View style={styles.pickerContainer}>
-                <Picker
-                  selectedValue={gender}
-                  onValueChange={setGender}
-                >
+                <Picker selectedValue={gender} onValueChange={setGender}>
                   <Picker.Item label="Laki-Laki" value="Laki-Laki" />
                   <Picker.Item label="Perempuan" value="Perempuan" />
                 </Picker>
@@ -285,9 +264,7 @@ export default function EditProfileGuru({ navigation }: any) {
           <TouchableOpacity onPress={() => setShowPicker(true)}>
             <View style={styles.inputWrapper}>
               <Calendar size={20} />
-              <Text style={styles.input}>
-                {tanggal || "Pilih tanggal"}
-              </Text>
+              <Text style={styles.input}>{tanggal || 'Pilih tanggal'}</Text>
             </View>
           </TouchableOpacity>
 
@@ -295,7 +272,7 @@ export default function EditProfileGuru({ navigation }: any) {
             <DateTimePicker
               value={date}
               mode="date"
-              display={Platform.OS === "ios" ? "spinner" : "default"}
+              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
               onChange={onChangeDate}
             />
           )}
@@ -306,7 +283,7 @@ export default function EditProfileGuru({ navigation }: any) {
             <View style={styles.codePicker}>
               <Picker
                 selectedValue={countryCode}
-                onValueChange={(itemValue) => setCountryCode(itemValue)}
+                onValueChange={itemValue => setCountryCode(itemValue)}
                 style={{ height: 50 }}
               >
                 <Picker.Item label="🇮🇩 +62" value="+62" />
@@ -329,17 +306,14 @@ export default function EditProfileGuru({ navigation }: any) {
           <Text style={styles.avatarTitle}>Avatar</Text>
           <View style={styles.avatarRow}>
             {avatars.map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                onPress={() => setAvatar(item)}
-              >
+              <TouchableOpacity key={index} onPress={() => setAvatar(item)}>
                 <Image
                   source={{ uri: item }}
                   style={[
                     styles.avatarOption,
                     avatar === item && {
                       borderWidth: 2,
-                      borderColor: "#1D1A9B",
+                      borderColor: '#1D1A9B',
                     },
                   ]}
                 />
@@ -348,10 +322,7 @@ export default function EditProfileGuru({ navigation }: any) {
           </View>
 
           {/* SAVE */}
-          <TouchableOpacity
-            style={styles.saveButton}
-            onPress={handleSave}
-          >
+          <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
             <Text style={styles.saveText}>Simpan</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -361,23 +332,23 @@ export default function EditProfileGuru({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#1D1A9B" },
+  container: { flex: 1, backgroundColor: '#1D1A9B' },
 
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
     marginTop: 60,
   },
 
   headerTitle: {
-    color: "#FFF",
+    color: '#FFF',
     fontSize: 24,
-    fontWeight: "700",
+    fontWeight: '700',
   },
 
   topSection: {
-    alignItems: "center",
+    alignItems: 'center',
     marginTop: 20,
   },
 
@@ -386,22 +357,22 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     borderWidth: 3,
-    borderColor: "#FFF",
+    borderColor: '#FFF',
   },
 
   profileName: {
-    color: "#FFF",
+    color: '#FFF',
     fontSize: 22,
-    fontWeight: "700",
+    fontWeight: '700',
     marginTop: 10,
   },
 
   formContainer: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#F4F4F4",
+    backgroundColor: '#F4F4F4',
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
     paddingHorizontal: 20,
@@ -411,25 +382,25 @@ const styles = StyleSheet.create({
   dragIndicator: {
     width: 50,
     height: 5,
-    backgroundColor: "#BDBDBD",
+    backgroundColor: '#BDBDBD',
     borderRadius: 10,
-    alignSelf: "center",
+    alignSelf: 'center',
     marginBottom: 20,
   },
 
   label: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: '600',
     marginTop: 12,
   },
 
   inputWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFF",
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: '#DDD',
     paddingHorizontal: 12,
     height: 50,
   },
@@ -440,70 +411,70 @@ const styles = StyleSheet.create({
   },
 
   textInput: {
-    backgroundColor: "#FFF",
+    backgroundColor: '#FFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: '#DDD',
     paddingHorizontal: 15,
     height: 50,
   },
 
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 
-  half: { width: "48%" },
+  half: { width: '48%' },
 
   pickerContainer: {
-    backgroundColor: "#FFF",
+    backgroundColor: '#FFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: '#DDD',
     height: 50,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
 
   phoneRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 
   countryCode: {
-    width: "30%",
-    backgroundColor: "#FFF",
+    width: '30%',
+    backgroundColor: '#FFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#DDD",
-    textAlign: "center",
+    borderColor: '#DDD',
+    textAlign: 'center',
   },
 
-    codePicker: {
-    width: "35%",
-    backgroundColor: "#FFF",
+  codePicker: {
+    width: '35%',
+    backgroundColor: '#FFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#DDD",
-    justifyContent: "center",
+    borderColor: '#DDD',
+    justifyContent: 'center',
   },
 
   phoneInput: {
-    width: "65%",
-    backgroundColor: "#FFF",
+    width: '65%',
+    backgroundColor: '#FFF',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#DDD",
+    borderColor: '#DDD',
     paddingHorizontal: 15,
   },
 
   avatarTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: '700',
     marginTop: 20,
   },
 
   avatarRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     marginBottom: 30,
   },
 
@@ -515,12 +486,12 @@ const styles = StyleSheet.create({
   },
 
   saveButton: {
-    alignSelf: "flex-end",
+    alignSelf: 'flex-end',
     marginBottom: 40,
   },
 
   saveText: {
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: '700',
   },
 });
