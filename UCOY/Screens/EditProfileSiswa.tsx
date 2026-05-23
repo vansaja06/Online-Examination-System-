@@ -13,9 +13,17 @@ import {
   PanResponder,
   Dimensions,
   Alert,
+  Platform
 } from 'react-native';
-
-import { ChevronLeft, Bell, User, Mail } from 'lucide-react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import {
+  ChevronLeft,
+  Bell,
+  User,
+  Mail,
+  Phone,
+  Calendar,
+} from 'lucide-react-native';
 
 import { Picker } from '@react-native-picker/picker';
 
@@ -28,6 +36,44 @@ const avatarOptions = [
   'https://api.dicebear.com/7.x/adventurer/png?seed=Sophia',
 ];
 
+const defaultSiswaAvatar =
+  'https://api.dicebear.com/7.x/adventurer/png?seed=Ryan';
+
+const getProfileKey = (userData: any) => {
+  const email = userData?.email?.toString().trim().toLowerCase();
+
+  return `profile_siswa_${email}`;
+};
+
+const getAvatarKey = (userData: any) => {
+  const email = userData?.email?.toString().trim().toLowerCase();
+
+  return `avatar_siswa_${email}`;
+};
+
+const formatTanggalIndonesia = (date: Date) => {
+  const bulan = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
+  ];
+
+  const tanggal = date.getDate();
+  const namaBulan = bulan[date.getMonth()];
+  const tahun = date.getFullYear();
+
+  return `${tanggal} ${namaBulan} ${tahun}`;
+};
+
 export default function EditProfileSiswa({ navigation }: any) {
   const [user, setUser] = useState<any>(null);
 
@@ -35,10 +81,14 @@ export default function EditProfileSiswa({ navigation }: any) {
   const [email, setEmail] = useState('');
   const [nis, setNis] = useState('');
 
+  const [phone, setPhone] = useState('');
+const [tanggal, setTanggal] = useState('');
+
+const [tanggalDate, setTanggalDate] = useState(new Date());
+const [showDatePicker, setShowDatePicker] = useState(false);
+
   const [gender, setGender] = useState('Laki-Laki');
-
   const [kelas, setKelas] = useState('11 SMK');
-
   const [jurusan, setJurusan] = useState('PPLG');
 
   const [selectedAvatar, setSelectedAvatar] = useState(avatarOptions[0]);
@@ -57,19 +107,40 @@ export default function EditProfileSiswa({ navigation }: any) {
       if (data) {
         const parsed = JSON.parse(data);
 
-        setUser(parsed);
+        const savedProfileData = await AsyncStorage.getItem(
+          getProfileKey(parsed),
+        );
 
-        setNama(parsed.nama || '');
-        setEmail(parsed.email || '');
-        setNis(parsed.nis || '');
+        const savedProfile = savedProfileData
+          ? JSON.parse(savedProfileData)
+          : {};
 
-        setGender(parsed.gender || 'Laki-Laki');
+        const savedAvatar = await AsyncStorage.getItem(getAvatarKey(parsed));
 
-        setKelas(parsed.kelas || '11 SMK');
+        const finalUser = {
+          ...parsed,
+          ...savedProfile,
+          avatar:
+            savedAvatar ||
+            savedProfile.avatar ||
+            parsed.avatar ||
+            defaultSiswaAvatar,
+        };
 
-        setJurusan(parsed.jurusan || 'PPLG');
+        setUser(finalUser);
 
-        setSelectedAvatar(parsed.avatar || avatarOptions[0]);
+        setNama(finalUser.nama || '');
+        setEmail(finalUser.email || '');
+        setNis(finalUser.nis || '');
+
+        setPhone(finalUser.phone || '');
+        setTanggal(finalUser.tanggal || '');
+
+        setGender(finalUser.gender || 'Laki-Laki');
+        setKelas(finalUser.kelas || '11 SMK');
+        setJurusan(finalUser.jurusan || 'PPLG');
+
+        setSelectedAvatar(finalUser.avatar || defaultSiswaAvatar);
       }
     };
 
@@ -78,23 +149,47 @@ export default function EditProfileSiswa({ navigation }: any) {
 
   // SAVE
   const handleSave = async () => {
-    const updatedUser = {
-      ...(user || {}),
+    const updatedProfile = {
       nama,
-      email,
       nis,
+      phone,
+      tanggal,
       gender,
       kelas,
       jurusan,
       avatar: selectedAvatar,
     };
 
+    const updatedUser = {
+      ...(user || {}),
+      email,
+      ...updatedProfile,
+    };
+
     await AsyncStorage.setItem('user', JSON.stringify(updatedUser));
+
+    await AsyncStorage.setItem(
+      getProfileKey(updatedUser),
+      JSON.stringify(updatedProfile),
+    );
+
+    await AsyncStorage.setItem(getAvatarKey(updatedUser), selectedAvatar);
 
     Alert.alert('Berhasil', 'Profile berhasil diupdate!');
 
     navigation.goBack();
   };
+
+  const handleChangeTanggal = (event: any, selectedDate?: Date) => {
+  if (Platform.OS === 'android') {
+    setShowDatePicker(false);
+  }
+
+  if (selectedDate) {
+    setTanggalDate(selectedDate);
+    setTanggal(formatTanggalIndonesia(selectedDate));
+  }
+};
 
   // DRAG
   const panResponder = PanResponder.create({
@@ -164,7 +259,7 @@ export default function EditProfileSiswa({ navigation }: any) {
           style={styles.profileImage}
         />
 
-        <Text style={styles.profileName}>{nama}</Text>
+        <Text style={styles.profileName}>{nama || 'Siswa'}</Text>
       </View>
 
       {/* FORM */}
@@ -185,12 +280,14 @@ export default function EditProfileSiswa({ navigation }: any) {
           <Text style={styles.label}>Nama Lengkap</Text>
 
           <View style={styles.inputWrapper}>
-            <User size={20} />
+            <User size={20} color="#333" />
 
             <TextInput
               style={styles.input}
               value={nama}
               onChangeText={setNama}
+              placeholder="Masukkan nama lengkap"
+              placeholderTextColor="#999"
             />
           </View>
 
@@ -198,11 +295,58 @@ export default function EditProfileSiswa({ navigation }: any) {
           <Text style={styles.label}>Email</Text>
 
           <View style={styles.inputWrapper}>
-            <Mail size={20} />
+            <Mail size={20} color="#333" />
 
             <Text style={styles.emailText}>{email}</Text>
           </View>
 
+          {/* NO HP */}
+          <Text style={styles.label}>Nomor HP</Text>
+
+          <View style={styles.inputWrapper}>
+            <Phone size={20} color="#333" />
+
+            <TextInput
+              style={styles.input}
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="Contoh: 081234567890"
+              placeholderTextColor="#999"
+              keyboardType="phone-pad"
+            />
+          </View>
+
+          {/* TANGGAL LAHIR */}
+         <Text style={styles.label}>Tanggal Lahir</Text>
+
+<TouchableOpacity
+  style={styles.inputWrapper}
+  activeOpacity={0.8}
+  onPress={() => setShowDatePicker(true)}
+>
+  <Calendar size={20} color="#333" />
+
+  <Text
+    style={[
+      styles.dateText,
+      {
+        color: tanggal ? '#111' : '#999',
+      },
+    ]}
+  >
+    {tanggal || 'Pilih tanggal lahir'}
+  </Text>
+</TouchableOpacity>
+
+{showDatePicker && (
+  <DateTimePicker
+    value={tanggalDate}
+    mode="date"
+    display={Platform.OS === 'ios' ? 'spinner' : 'calendar'}
+    onChange={handleChangeTanggal}
+    maximumDate={new Date()}
+  />
+)}
           {/* GENDER + NIS */}
           <View style={styles.row}>
             <View style={styles.half}>
@@ -225,9 +369,12 @@ export default function EditProfileSiswa({ navigation }: any) {
 
               <View style={styles.inputWrapper}>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { marginLeft: 0 }]}
                   value={nis}
                   onChangeText={setNis}
+                  placeholder="Masukkan NIS"
+                  placeholderTextColor="#999"
+                  keyboardType="numeric"
                 />
               </View>
             </View>
@@ -385,6 +532,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     marginLeft: 10,
+    color: '#111',
   },
 
   emailText: {
@@ -446,4 +594,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
   },
+
+  dateText: {
+  flex: 1,
+  marginLeft: 10,
+  fontSize: 14,
+  fontWeight: '500',
+},
 });

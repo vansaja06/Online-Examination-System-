@@ -19,15 +19,35 @@ import { Bell, ScanLine, BookOpen } from 'lucide-react-native';
 
 const { width } = Dimensions.get('window');
 
+const normalizeEmail = (email: any) => {
+  return email?.toString().trim().toLowerCase() || '';
+};
+
+const getProfileKey = (userData: any) => {
+  const email = normalizeEmail(userData?.email);
+
+  return `profile_siswa_${email}`;
+};
+
+const getAvatarKey = (userData: any) => {
+  const email = normalizeEmail(userData?.email);
+
+  return `avatar_siswa_${email}`;
+};
+
 export default function Siswa({ navigation, route }: any) {
   const [kodeKelas, setKodeKelas] = useState('');
   const [kelasSaya, setKelasSaya] = useState<any[]>([]);
   const [activeBanner, setActiveBanner] = useState(0);
   const [nama, setNama] = useState('');
+const [avatar, setAvatar] = useState('');
+
+const [kelasProfile, setKelasProfile] = useState('');
+const [jurusanProfile, setJurusanProfile] = useState('');
 
   // =========================
   // LOAD KELAS
-
+  // =========================
   const loadKelas = async () => {
     const data = await AsyncStorage.getItem('kelas');
     const userData = await AsyncStorage.getItem('user');
@@ -41,80 +61,120 @@ export default function Siswa({ navigation, route }: any) {
 
     if (!user) return;
 
-    setNama(user.nama || 'Siswa');
+    // =========================
+    // FIX NAMA + AVATAR TETAP TERSIMPAN SETELAH LOGOUT
+    // =========================
+    const savedProfileData = await AsyncStorage.getItem(getProfileKey(user));
+    const savedProfile = savedProfileData ? JSON.parse(savedProfileData) : {};
 
-   const kelasUser = list.filter((k: any) =>
-  k.siswa?.some((s: any) => s.id?.toString() === user._id),
+    const savedAvatar = await AsyncStorage.getItem(getAvatarKey(user));
+
+   const finalNama = savedProfile.nama || user.nama || 'Siswa';
+
+const finalAvatar =
+  savedAvatar ||
+  savedProfile.avatar ||
+  user.avatar ||
+  '';
+
+const finalKelas = savedProfile.kelas || user.kelas || '';
+const finalJurusan = savedProfile.jurusan || user.jurusan || '';
+
+setNama(finalNama);
+setAvatar(finalAvatar);
+
+setKelasProfile(finalKelas);
+setJurusanProfile(finalJurusan);
+
+    await AsyncStorage.setItem(
+  'user',
+  JSON.stringify({
+    ...user,
+    ...savedProfile,
+    nama: finalNama,
+    avatar: finalAvatar,
+    kelas: finalKelas,
+    jurusan: finalJurusan,
+  }),
 );
+
+    const kelasUser = list.filter((k: any) =>
+      k.siswa?.some((s: any) => s.id?.toString() === user._id),
+    );
 
     setKelasSaya(kelasUser);
   };
-useEffect(() => {
-  loadKelas();
-}, []);
 
+  useEffect(() => {
+    loadKelas();
 
+    const unsubscribe = navigation.addListener('focus', () => {
+      loadKelas();
+    });
 
-useEffect(() => {
-  if (route.params?.kodeQR) {
-    handleJoinKelas(route.params.kodeQR);
-  }
-}, [route.params?.kodeQR]);
+    return unsubscribe;
+  }, [navigation]);
 
-const handleJoinKelas = async (kodeParam?: string) => {
-  const kodeFinal = kodeParam || kodeKelas;
+  useEffect(() => {
+    if (route.params?.kodeQR) {
+      handleJoinKelas(route.params.kodeQR);
+    }
+  }, [route.params?.kodeQR]);
 
-  if (!kodeFinal) {
-    Alert.alert("Masukkan kode kelas");
-    return;
-  }
+  const handleJoinKelas = async (kodeParam?: string) => {
+    const kodeFinal = kodeParam || kodeKelas;
 
-  try {
-    const userData = await AsyncStorage.getItem("user");
-    const user = JSON.parse(userData || "{}");
-
-   const res = await fetch("http://localhost:5000/api/class/join-class", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    kode: kodeFinal.toUpperCase(),
-    userId: user._id, // 🔥 PENTING
-    nama: user.nama,
-  }),
-});
-    const data = await res.json();
-
-    // ambil data lama
-const existing = await AsyncStorage.getItem("kelas");
-let list = existing ? JSON.parse(existing) : [];
-
-// push kelas baru (hindari duplicate)
-const sudahAda = list.find((k: any) => k._id === data.kelas._id);
-
-if (!sudahAda) {
-  list.push(data.kelas);
-  await AsyncStorage.setItem("kelas", JSON.stringify(list));
-}
-
-// reload UI
-loadKelas();
-
-    if (!res.ok) {
-      Alert.alert(data.message || "Gagal join");
+    if (!kodeFinal) {
+      Alert.alert('Masukkan kode kelas');
       return;
     }
 
-    navigation.navigate("KelasSiswa", {
-      kelas: data.kelas,
-    });
+    try {
+      const userData = await AsyncStorage.getItem('user');
+      const user = JSON.parse(userData || '{}');
 
-  } catch (err) {
-    console.log(err);
-    Alert.alert("Server error");
-  }
-};
+      const res = await fetch('http://localhost:5000/api/class/join-class', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          kode: kodeFinal.toUpperCase(),
+          userId: user._id,
+          nama: user.nama,
+        }),
+      });
+
+      const data = await res.json();
+
+      // ambil data lama
+      const existing = await AsyncStorage.getItem('kelas');
+      let list = existing ? JSON.parse(existing) : [];
+
+      // push kelas baru (hindari duplicate)
+      const sudahAda = list.find((k: any) => k._id === data.kelas._id);
+
+      if (!sudahAda) {
+        list.push(data.kelas);
+        await AsyncStorage.setItem('kelas', JSON.stringify(list));
+      }
+
+      // reload UI
+      loadKelas();
+
+      if (!res.ok) {
+        Alert.alert(data.message || 'Gagal join');
+        return;
+      }
+
+      navigation.navigate('KelasSiswa', {
+        kelas: data.kelas,
+      });
+    } catch (err) {
+      console.log(err);
+      Alert.alert('Server error');
+    }
+  };
 
   // =========================
   // BANNER DATA
@@ -145,10 +205,9 @@ loadKelas();
           <View style={styles.profileSection}>
             <View style={styles.profileWrapper}>
               <Image
-                source={{
-                  uri: 'https://i.ibb.co/4pDNDk1/avatar.png',
-                }}
+                source={avatar ? { uri: avatar } : require('./profile.png')}
                 style={styles.profileImage}
+                resizeMode="cover"
               />
             </View>
 
@@ -219,11 +278,11 @@ loadKelas();
               style={styles.input}
             />
 
-            <TouchableOpacity 
-                style={styles.scanButton}
-                onPress={() => navigation.navigate("ScanQR")}
-              >
-                <ScanLine size={19} color="#5145CD" />
+            <TouchableOpacity
+              style={styles.scanButton}
+              onPress={() => navigation.navigate('ScanQR')}
+            >
+              <ScanLine size={19} color="#5145CD" />
             </TouchableOpacity>
           </View>
 
@@ -236,19 +295,44 @@ loadKelas();
             <Text style={styles.joinButtonText}>Gabung Kelas</Text>
           </TouchableOpacity>
         </View>
+
         {/* ================= INFO ================= */}
 
-        <View style={styles.infoContainer}>
-          <Text style={styles.infoLabel}>Kamu duduk di:</Text>
+      <View style={styles.infoContainer}>
+  <Text style={styles.infoLabel}>Kamu duduk di:</Text>
 
-          <View style={styles.infoBadge}>
-            <Text style={styles.infoBadgeText}>Data Kosong</Text>
-          </View>
+  <View
+    style={[
+      styles.infoBadge,
+      kelasProfile ? styles.infoBadgeFilled : styles.infoBadgeEmpty,
+    ]}
+  >
+    <Text
+      style={[
+        styles.infoBadgeText,
+        kelasProfile ? styles.infoBadgeTextFilled : styles.infoBadgeTextEmpty,
+      ]}
+    >
+     {kelasProfile ? `Kelas ${kelasProfile}` : 'Data Kosong'}
+    </Text>
+  </View>
 
-          <View style={styles.infoBadge}>
-            <Text style={styles.infoBadgeText}>Data Kosong</Text>
-          </View>
-        </View>
+  <View
+    style={[
+      styles.infoBadge,
+      jurusanProfile ? styles.infoBadgeFilled : styles.infoBadgeEmpty,
+    ]}
+  >
+    <Text
+      style={[
+        styles.infoBadgeText,
+        jurusanProfile ? styles.infoBadgeTextFilled : styles.infoBadgeTextEmpty,
+      ]}
+    >
+      {jurusanProfile ? `Jurusan ${jurusanProfile}` : 'Data Kosong'}
+    </Text>
+  </View>
+</View>
 
         {/* ================= BANNER ================= */}
 
@@ -285,135 +369,124 @@ loadKelas();
         </View>
 
         {/* ================= KELAS ================= */}
-<Text style={styles.kelasHeading}>Kelas</Text>
 
-{kelasSaya.length > 0 ? (
-  kelasSaya.map((kelas, index) => (
-    <View key={index} style={styles.classContainer}>
-      <View style={styles.classCardHorizontal}>
-      {/* LEFT */}
-      <View style={styles.classLeft}>
+        <Text style={styles.kelasHeading}>Kelas</Text>
 
-        {/* ICON */}
-        <View style={styles.iconWrapper}>
-          <Image
-            source={require('./1234.png')}
-            style={styles.classImage}
-            resizeMode="contain"
-          />
-        </View>
+        {kelasSaya.length > 0 ? (
+          kelasSaya.map((kelas, index) => (
+            <View key={index} style={styles.classContainer}>
+              <View style={styles.classCardHorizontal}>
+                {/* LEFT */}
+                <View style={styles.classLeft}>
+                  {/* ICON */}
+                  <View style={styles.iconWrapper}>
+                    <Image
+                      source={require('./1234.png')}
+                      style={styles.classImage}
+                      resizeMode="contain"
+                    />
+                  </View>
 
-        {/* INFO */}
-        <View style={styles.classInfo}>
-          <Text style={styles.classTitle}>
-            {kelas.mapel}
-          </Text>
+                  {/* INFO */}
+                  <View style={styles.classInfo}>
+                    <Text style={styles.classTitle}>{kelas.mapel}</Text>
 
-          <Text style={styles.classSubtitle}>
-            Kelas {kelas.namaKelas}
-          </Text>
-        </View>
-      </View>
+                    <Text style={styles.classSubtitle}>
+                      Kelas {kelas.namaKelas}
+                    </Text>
+                  </View>
+                </View>
 
-      {/* BUTTON */}
-      <TouchableOpacity
-        style={styles.enterButton}
-        onPress={() =>
-          navigation.navigate('KelasSiswa', {
-            kelas,
-          })
-        }
-      >
-        <Text style={styles.enterText}>
-          Masuk Kelas
-        </Text>
-      </TouchableOpacity>
-    </View>
-    </View>
-  ))
-) : (
-  <View style={styles.emptyCard}>
+                {/* BUTTON */}
+                <TouchableOpacity
+                  style={styles.enterButton}
+                  onPress={() =>
+                    navigation.navigate('KelasSiswa', {
+                      kelas,
+                    })
+                  }
+                >
+                  <Text style={styles.enterText}>Masuk Kelas</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))
+        ) : (
+          <View style={styles.emptyCard}>
+            <View style={styles.emptyIcon}>
+              <BookOpen size={22} color="#5145CD" strokeWidth={2.2} />
+            </View>
 
-    <View style={styles.emptyIcon}>
-      <BookOpen
-        size={22}
-        color="#5145CD"
-        strokeWidth={2.2}
-      />
-    </View>
+            <Text style={styles.emptyTitle}>Belum Ada Kelas</Text>
 
-    <Text style={styles.emptyTitle}>
-      Belum Ada Kelas
-    </Text>
-
-    <Text style={styles.emptyDesc}>
-      Gabung kelas pertama dengan memasukan kode{'\n'}
-      atau memindai kode untuk mengikuti ujian.
-    </Text>
-  </View>
-)}
+            <Text style={styles.emptyDesc}>
+              Gabung kelas pertama dengan memasukan kode{'\n'}
+              atau memindai kode untuk mengikuti ujian.
+            </Text>
+          </View>
+        )}
 
         {/* ================= LANGKAH MEMULAI ================= */}
         {kelasSaya.length === 0 && (
-        <View style={styles.startContainer}>
-          <Text style={styles.startTitle}>
-            Langkah Memulai <Text style={{ color: '#FF3B30' }}>!</Text>
-          </Text>
+          <View style={styles.startContainer}>
+            <Text style={styles.startTitle}>
+              Langkah Memulai <Text style={{ color: '#FF3B30' }}>!</Text>
+            </Text>
 
-          {/* STEP 1 */}
+            {/* STEP 1 */}
 
-          <View style={styles.stepCard}>
-            <View style={styles.stepNumber}>
-              <Text style={styles.stepNumberText}>1</Text>
+            <View style={styles.stepCard}>
+              <View style={styles.stepNumber}>
+                <Text style={styles.stepNumberText}>1</Text>
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stepHeading}>Masukkan kode</Text>
+
+                <Text style={styles.stepDesc}>
+                  Pada beranda terdapat bagian masukkan kode . Isi bagian
+                  tersebut dengan kode yang dibagikan oleh guru Anda.
+                </Text>
+
+                <TouchableOpacity activeOpacity={0.8}>
+                  <Text style={styles.stepLink}>Masukkan kode →</Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
-            <View style={{ flex: 1 }}>
-              <Text style={styles.stepHeading}>Masukkan kode</Text>
+            {/* STEP 2 */}
 
-              <Text style={styles.stepDesc}>
-                Pada beranda terdapat bagian masukkan kode . Isi bagian tersebut
-                dengan kode yang dibagikan oleh guru Anda.
-              </Text>
+            <View style={styles.stepCard}>
+              <View style={styles.stepNumber}>
+                <Text style={styles.stepNumberText}>2</Text>
+              </View>
 
-              <TouchableOpacity activeOpacity={0.8}>
-                <Text style={styles.stepLink}>Masukkan kode →</Text>
-              </TouchableOpacity>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stepHeading}>Lihat Kelas</Text>
+
+                <Text style={styles.stepDesc}>
+                  Setelah mengisi kode, Anda berhasil masuk ke kelas yang telah
+                  dibuat oleh guru Anda.
+                </Text>
+              </View>
+            </View>
+
+            {/* STEP 3 */}
+
+            <View style={styles.stepCard}>
+              <View style={styles.stepNumber}>
+                <Text style={styles.stepNumberText}>3</Text>
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stepHeading}>Kerjakan Ujian</Text>
+
+                <Text style={styles.stepDesc}>
+                  Lihat Ujian yang tersedia dan kerjakan.
+                </Text>
+              </View>
             </View>
           </View>
-
-          {/* STEP 2 */}
-
-          <View style={styles.stepCard}>
-            <View style={styles.stepNumber}>
-              <Text style={styles.stepNumberText}>2</Text>
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.stepHeading}>Lihat Kelas</Text>
-
-              <Text style={styles.stepDesc}>
-                Setelah mengisi kode, Anda berhasil masuk ke kelas yang telah
-                dibuat oleh guru Anda.
-              </Text>
-            </View>
-          </View>
-
-          {/* STEP 3 */}
-
-          <View style={styles.stepCard}>
-            <View style={styles.stepNumber}>
-              <Text style={styles.stepNumberText}>3</Text>
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.stepHeading}>Kerjakan Ujian</Text>
-
-              <Text style={styles.stepDesc}>
-                Lihat Ujian yang tersedia dan kerjakan.
-              </Text>
-            </View>
-          </View>
-        </View>
         )}
       </ScrollView>
 
@@ -531,7 +604,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
     marginRight: 12,
-    borderWidth: 2,
+    borderWidth: 0,
     borderColor: '#fff',
   },
 
@@ -831,22 +904,23 @@ const styles = StyleSheet.create({
   },
 
   // ================= CLASS CARD =================
-kelasHeading: {
-  fontSize: 18,
-  fontWeight: '700',
-  color: '#111',
-  marginTop: 22,
-  marginBottom: 12,
-  paddingHorizontal: 16,
-},
 
-classContainer: {
-  backgroundColor: '#FFFFFF',
-  marginHorizontal: 16,
-  borderRadius: 18,
-  padding: 10,
-  marginBottom: 12,
-},
+  kelasHeading: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#111',
+    marginTop: 22,
+    marginBottom: 12,
+    paddingHorizontal: 16,
+  },
+
+  classContainer: {
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 16,
+    borderRadius: 18,
+    padding: 10,
+    marginBottom: 12,
+  },
 
   classCard: {
     backgroundColor: '#fff',
@@ -868,42 +942,41 @@ classContainer: {
     elevation: 2,
   },
 
-classCardHorizontal: {
-  backgroundColor: '#2B22B6',
-  borderRadius: 20,
-  paddingVertical: 14,
-  paddingHorizontal: 14,
+  classCardHorizontal: {
+    backgroundColor: '#2B22B6',
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
 
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-},
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
 
-classLeft: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  flex: 1,
-},
+  classLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
 
-iconWrapper: {
-  width: 54,
-  height: 54,
-  borderRadius: 16,
-  backgroundColor: 'transparent', // karena icon kamu udah putih
-  justifyContent: 'center',
-  alignItems: 'center',
-  marginRight: 12,
-},
+  iconWrapper: {
+    width: 54,
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: 'transparent',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
 
-classImage: {
-  width: 40,
-  height: 40,
-},
+  classImage: {
+    width: 40,
+    height: 40,
+  },
 
-
-classInfo: {
-  flex: 1,
-},
+  classInfo: {
+    flex: 1,
+  },
 
   classIcon: {
     width: 54,
@@ -916,31 +989,31 @@ classInfo: {
   },
 
   classTitle: {
-  fontSize: 16,
-  fontWeight: '700',
-  color: '#fff',
-},
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#fff',
+  },
 
- classSubtitle: {
-  fontSize: 11,
-  color: '#D7D5FF',
-  marginTop: 2,
-},
+  classSubtitle: {
+    fontSize: 11,
+    color: '#D7D5FF',
+    marginTop: 2,
+  },
 
-enterButton: {
-  backgroundColor: '#C8F031',
-  paddingHorizontal: 16,
-  height: 34,
-  borderRadius: 10,
-  justifyContent: 'center',
-  alignItems: 'center',
-},
+  enterButton: {
+    backgroundColor: '#C8F031',
+    paddingHorizontal: 16,
+    height: 34,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 
-enterText: {
-  color: '#2B22B6',
-  fontWeight: '700',
-  fontSize: 11,
-},
+  enterText: {
+    color: '#2B22B6',
+    fontWeight: '700',
+    fontSize: 11,
+  },
 
   namaSiswa: {
     color: '#FFFFFF',
@@ -948,4 +1021,23 @@ enterText: {
     fontWeight: '800',
     marginBottom: 2,
   },
+
+infoBadgeEmpty: {
+  backgroundColor: '#EFEFEF',
+},
+
+infoBadgeFilled: {
+  backgroundColor: 'rgba(29, 26, 155, 0.2)',
+},
+
+
+
+infoBadgeTextEmpty: {
+  color: '#1D1A9B',
+  opacity:20
+},
+
+infoBadgeTextFilled: {
+  color: '#1D1A9B',
+},
 });

@@ -39,7 +39,9 @@ export default function Profilesiswa({ navigation }: any) {
   }, [navigation]);
 
   const handleLogout = async () => {
-    await AsyncStorage.removeItem("user");
+   await AsyncStorage.removeItem('user');
+await AsyncStorage.removeItem('role');
+await AsyncStorage.removeItem('token');
     navigation.replace("ChooseRole");
   };
 
@@ -143,7 +145,7 @@ export default function Profilesiswa({ navigation }: any) {
         </View>
       {[
         ["Peran", user.role],
-        ["NISN", user.nisn || "-"],
+        ["NIS", user.nis || "-"],
         ["Email", user.email],
         ["Nama", user.nama],
         ["No HP", user.phone || "-"],

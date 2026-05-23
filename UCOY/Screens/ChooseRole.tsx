@@ -17,42 +17,119 @@ import Orientation from 'react-native-orientation-locker';
 
 const { width, height } = Dimensions.get('window');
 
+const defaultSiswaAvatar =
+  'https://api.dicebear.com/7.x/adventurer/png?seed=Ryan';
+
+const normalizeEmail = (email: any) => {
+  return email?.toString().trim().toLowerCase() || '';
+};
+
+const getProfileKeyByEmail = (email: string) => {
+  return `profile_siswa_${normalizeEmail(email)}`;
+};
+
+const getAvatarKeyByEmail = (email: string) => {
+  return `avatar_siswa_${normalizeEmail(email)}`;
+};
+
+const getSavedSiswaProfile = async (email: string) => {
+  const finalEmail = normalizeEmail(email);
+
+  const savedProfileData = await AsyncStorage.getItem(
+    getProfileKeyByEmail(finalEmail),
+  );
+
+  const savedProfile = savedProfileData ? JSON.parse(savedProfileData) : {};
+
+  const savedAvatar = await AsyncStorage.getItem(
+    getAvatarKeyByEmail(finalEmail),
+  );
+
+  return {
+    savedProfile,
+    savedAvatar,
+  };
+};
+
+const saveSiswaProfileLocal = async (userData: any) => {
+  const finalEmail = normalizeEmail(userData?.email);
+
+  if (!finalEmail) return;
+
+  const profileData = {
+    nama: userData.nama || '',
+    nis: userData.nis || '',
+    gender: userData.gender || 'Laki-Laki',
+    kelas: userData.kelas || '11 SMK',
+    jurusan: userData.jurusan || 'PPLG',
+    avatar: userData.avatar || defaultSiswaAvatar,
+  };
+
+  await AsyncStorage.setItem(
+    getProfileKeyByEmail(finalEmail),
+    JSON.stringify(profileData),
+  );
+
+  await AsyncStorage.setItem(
+    getAvatarKeyByEmail(finalEmail),
+    profileData.avatar,
+  );
+};
+
 export default function ChooseRole() {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const [showLogin, setShowLogin] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
-  
 
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
 
   useEffect(() => {
     const checkLogin = async () => {
       try {
-        const user = await AsyncStorage.getItem("user");
+        const user = await AsyncStorage.getItem('user');
 
         if (user) {
           const parsed = JSON.parse(user);
 
-          if (parsed.role === "guru") {
+          if (parsed.role === 'siswa') {
+            const finalEmail = normalizeEmail(parsed.email);
+
+            const { savedProfile, savedAvatar } =
+              await getSavedSiswaProfile(finalEmail);
+
+            const finalUser = {
+              ...parsed,
+              ...savedProfile,
+              email: finalEmail || parsed.email,
+              nama: savedProfile.nama || parsed.nama || 'Siswa',
+              avatar:
+                savedAvatar ||
+                savedProfile.avatar ||
+                parsed.avatar ||
+                defaultSiswaAvatar,
+            };
+
+            await AsyncStorage.setItem('user', JSON.stringify(finalUser));
+
             navigation.reset({
               index: 0,
-              routes: [{ name: "Guru" as never }],
+              routes: [{ name: 'Siswa' }],
             });
-          } else {
+          } else if (parsed.role === 'guru') {
             navigation.reset({
               index: 0,
-              routes: [{ name: "Siswa" as never }],
+              routes: [{ name: 'Guru' }],
             });
           }
         }
       } catch (error) {
-        console.log("Error check login:", error);
+        console.log('Error check login:', error);
       }
     };
 
     checkLogin();
-  }, []);
+  }, [navigation]);
 
   const floatAnim = useRef(new Animated.Value(0)).current;
   const rotateAnim = useRef(new Animated.Value(0)).current;
@@ -94,18 +171,18 @@ export default function ChooseRole() {
             useNativeDriver: true,
           }),
         ]),
-      ])
+      ]),
     ).start();
-  }, []);
+  }, [floatAnim, rotateAnim]);
 
-  const openModal = (type: "register" | "login" | "forgot") => {
+  const openModal = (type: 'register' | 'login' | 'forgot') => {
     setShowRegister(false);
     setShowLogin(false);
     setShowForgot(false);
 
-    if (type === "register") setShowRegister(true);
-    if (type === "login") setShowLogin(true);
-    if (type === "forgot") setShowForgot(true);
+    if (type === 'register') setShowRegister(true);
+    if (type === 'login') setShowLogin(true);
+    if (type === 'forgot') setShowForgot(true);
 
     Animated.timing(slideAnim, {
       toValue: 0,
@@ -129,20 +206,20 @@ export default function ChooseRole() {
   };
 
   useEffect(() => {
-  const focusListener = navigation.addListener('focus', () => {
-    Orientation.lockToPortrait();
-  });
+    const focusListener = navigation.addListener('focus', () => {
+      Orientation.lockToPortrait();
+    });
 
-  const blurListener = navigation.addListener('blur', () => {
-    Orientation.unlockAllOrientations();
-  });
+    const blurListener = navigation.addListener('blur', () => {
+      Orientation.unlockAllOrientations();
+    });
 
-  return () => {
-    focusListener();
-    blurListener();
-    Orientation.unlockAllOrientations();
-  };
-}, [navigation]);
+    return () => {
+      focusListener();
+      blurListener();
+      Orientation.unlockAllOrientations();
+    };
+  }, [navigation]);
 
   return (
     <View style={styles.container}>
@@ -150,15 +227,16 @@ export default function ChooseRole() {
         source={require('./tandatanya.png')}
         style={[
           styles.tandatanya,
-          { transform: [{ translateY: floatAnim }, { rotate: rotateInterpolate }] },
+          {
+            transform: [
+              { translateY: floatAnim },
+              { rotate: rotateInterpolate },
+            ],
+          },
         ]}
       />
 
-      <Image
-        source={require('./mata.png')}
-        style={styles.eye}
-        resizeMode="contain"
-      />
+      <Image source={require('./mata.png')} style={styles.eye} resizeMode="contain" />
 
       <View style={styles.content}>
         <Text style={styles.title}>Halo Sobat Ucoy!</Text>
@@ -178,6 +256,7 @@ export default function ChooseRole() {
               </Text>
             </View>
           </View>
+
           <View style={styles.radioCircle}>
             {selectedRole === 'guru' && <View style={styles.radioDot} />}
           </View>
@@ -196,6 +275,7 @@ export default function ChooseRole() {
               </Text>
             </View>
           </View>
+
           <View style={styles.radioCircle}>
             {selectedRole === 'siswa' && <View style={styles.radioDot} />}
           </View>
@@ -206,8 +286,9 @@ export default function ChooseRole() {
           disabled={!selectedRole}
           onPress={async () => {
             if (selectedRole) {
-              await AsyncStorage.setItem("role", selectedRole);
+              await AsyncStorage.setItem('role', selectedRole);
             }
+
             openModal('register');
           }}
         >
@@ -217,7 +298,11 @@ export default function ChooseRole() {
 
       {(showRegister || showLogin || showForgot) && (
         <>
-          <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={closeModal} />
+          <TouchableOpacity
+            style={styles.overlay}
+            activeOpacity={1}
+            onPress={closeModal}
+          />
 
           <Animated.View
             style={[
@@ -237,14 +322,17 @@ export default function ChooseRole() {
             {showLogin && (
               <LoginView
                 onClose={closeModal}
-                onSwitch={() => openModal("register")}
-                onForgot={() => openModal("forgot")}
+                onSwitch={() => openModal('register')}
+                onForgot={() => openModal('forgot')}
                 navigation={navigation}
               />
             )}
 
             {showForgot && (
-              <ForgotPasswordView onClose={closeModal} onSwitch={() => openModal("login")} />
+              <ForgotPasswordView
+                onClose={closeModal}
+                onSwitch={() => openModal('login')}
+              />
             )}
           </Animated.View>
         </>
@@ -273,9 +361,7 @@ function PasswordInput({ placeholder, value, onChangeText }: any) {
         style={styles.eyeButton}
         onPress={() => setShowPassword(!showPassword)}
       >
-        <Text style={styles.eyeIcon}>
-          {showPassword ? "👁️" : "🙈"}
-        </Text>
+        <Text style={styles.eyeIcon}>{showPassword ? '👁️' : '🙈'}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -287,18 +373,26 @@ function RegisterView({ onClose, onSwitch, role, navigation }: any) {
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
   const isFilled = nama && email && password;
 
   const handleRegister = async () => {
     try {
+      const selectedRole = role || (await AsyncStorage.getItem('role'));
+
+      if (!selectedRole) {
+        Alert.alert('Gagal', 'Pilih role terlebih dahulu.');
+        return;
+      }
+
       const response = await fetch('http://localhost:5000/api/users/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-  email,
-  password,
-  role: await AsyncStorage.getItem("role"),
-}),
+          email,
+          password,
+          role: selectedRole,
+        }),
       });
 
       const data = await response.json();
@@ -308,21 +402,47 @@ function RegisterView({ onClose, onSwitch, role, navigation }: any) {
         return;
       }
 
-      const userData = {
+      const finalEmail = normalizeEmail(data.user?.email || email);
+
+      let userData: any = {
         ...data.user,
         nama: data.user?.nama || nama,
-        email: data.user?.email || email,
-        role: role,
+        email: finalEmail,
+        role: data.user?.role || selectedRole,
       };
 
-      await AsyncStorage.setItem("user", JSON.stringify(userData));
+      if (userData.role === 'siswa') {
+        const { savedProfile, savedAvatar } =
+          await getSavedSiswaProfile(finalEmail);
+
+        userData = {
+          ...userData,
+          ...savedProfile,
+          nama: savedProfile.nama || userData.nama || nama,
+          email: finalEmail,
+          role: userData.role,
+          avatar:
+            savedAvatar ||
+            savedProfile.avatar ||
+            userData.avatar ||
+            defaultSiswaAvatar,
+        };
+
+        await saveSiswaProfileLocal(userData);
+      }
+
+      await AsyncStorage.setItem('role', userData.role);
+      await AsyncStorage.setItem('user', JSON.stringify(userData));
 
       Alert.alert('Sukses', 'Registrasi berhasil!');
 
-      if (role === 'guru') navigation.navigate('Guru');
-      else navigation.navigate('Siswa');
-
+      if (userData.role === 'guru') {
+        navigation.navigate('Guru');
+      } else {
+        navigation.navigate('Siswa');
+      }
     } catch (err) {
+      console.log('REGISTER ERROR:', err);
       Alert.alert('Error', 'Tidak bisa terhubung ke server.');
     }
   };
@@ -330,10 +450,26 @@ function RegisterView({ onClose, onSwitch, role, navigation }: any) {
   return (
     <View style={styles.modalContent}>
       <View style={styles.handle} />
+
       <Text style={styles.modalTitle}>Daftar Akun Baru ({role})</Text>
 
-      <TextInput style={styles.input} placeholder="Nama Lengkap" placeholderTextColor="#999" value={nama} onChangeText={setNama} />
-      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#999" value={email} onChangeText={setEmail} keyboardType="email-address" />
+      <TextInput
+        style={styles.input}
+        placeholder="Nama Lengkap"
+        placeholderTextColor="#999"
+        value={nama}
+        onChangeText={setNama}
+      />
+
+      <TextInput
+        style={styles.input}
+        placeholder="Email"
+        placeholderTextColor="#999"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+      />
 
       <PasswordInput
         placeholder="Kata Sandi"
@@ -366,13 +502,14 @@ function RegisterView({ onClose, onSwitch, role, navigation }: any) {
 // ================= LOGIN VIEW =================
 
 function LoginView({ onClose, onSwitch, onForgot, navigation }: any) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
   const isFilled = email && password;
 
   const handleLogin = async () => {
     try {
-      console.log("LOGIN CLICKED");
+      console.log('LOGIN CLICKED');
 
       const response = await fetch('http://localhost:5000/api/users/login', {
         method: 'POST',
@@ -383,58 +520,93 @@ function LoginView({ onClose, onSwitch, onForgot, navigation }: any) {
       const data = await response.json();
 
       if (!response.ok) {
-  Alert.alert(
-    'Gagal',
-    'Login gagal'
-  );
-  return;
-}
+        Alert.alert('Gagal', 'Login gagal');
+        return;
+      }
 
-      const oldUser = await AsyncStorage.getItem("user");
+      const selectedRole = await AsyncStorage.getItem('role');
 
-      const parsedOldUser = oldUser
-        ? JSON.parse(oldUser)
-        : {};
+      if (!selectedRole) {
+        Alert.alert('Gagal', 'Pilih role terlebih dahulu.');
+        return;
+      }
 
-      const userData = {
-        ...parsedOldUser,
+      if (data.user.role !== selectedRole) {
+        Alert.alert('Gagal', 'Login gagal');
+        return;
+      }
+
+      const finalEmail = normalizeEmail(data.user?.email || email);
+
+      const oldUser = await AsyncStorage.getItem('user');
+      const parsedOldUser = oldUser ? JSON.parse(oldUser) : {};
+
+      const oldUserSameEmail =
+        normalizeEmail(parsedOldUser.email) === finalEmail ? parsedOldUser : {};
+
+      let userData: any = {
+        ...oldUserSameEmail,
         ...data.user,
-        nama: data.user?.nama || parsedOldUser.nama,
-        email: data.user?.email || parsedOldUser.email,
+        email: finalEmail,
+        role: data.user?.role || selectedRole,
       };
 
-      await AsyncStorage.setItem("user", JSON.stringify(userData));
+      if (userData.role === 'siswa') {
+        const { savedProfile, savedAvatar } =
+          await getSavedSiswaProfile(finalEmail);
+
+        userData = {
+          ...userData,
+          ...savedProfile,
+          nama:
+            savedProfile.nama ||
+            oldUserSameEmail.nama ||
+            data.user?.nama ||
+            'Siswa',
+          email: finalEmail,
+          role: userData.role,
+          avatar:
+            savedAvatar ||
+            savedProfile.avatar ||
+            oldUserSameEmail.avatar ||
+            data.user?.avatar ||
+            defaultSiswaAvatar,
+        };
+
+        await saveSiswaProfileLocal(userData);
+      }
+
+      await AsyncStorage.setItem('role', userData.role);
+      await AsyncStorage.setItem('user', JSON.stringify(userData));
 
       Alert.alert('Berhasil', 'Login sukses!');
 
-    const selectedRole = await AsyncStorage.getItem("role");
-
-if (data.user.role !== selectedRole) {
-  Alert.alert(
-    "Gagal",
-    "Login gagal"
-  );
-  return;
-}
-
-if (data.user.role === 'guru') {
-  navigation.navigate('Guru');
-} else {
-  navigation.navigate('Siswa');
-}
-
+      if (userData.role === 'guru') {
+        navigation.navigate('Guru');
+      } else {
+        navigation.navigate('Siswa');
+      }
     } catch (err) {
-      console.log("LOGIN ERROR:", err);
-      Alert.alert("Error", JSON.stringify(err));
+      console.log('LOGIN ERROR:', err);
+      Alert.alert('Error', JSON.stringify(err));
     }
   };
 
   return (
     <View style={styles.modalContent}>
       <View style={styles.handle} />
+
       <Text style={styles.modalTitle}>Masuk Akun</Text>
 
-      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#999" value={email} onChangeText={setEmail} keyboardType="email-address" />
+      <TextInput
+        style={styles.input}
+        placeholder="Email"
+        placeholderTextColor="#999"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+      />
 
       <PasswordInput
         placeholder="Kata Sandi"
@@ -473,94 +645,95 @@ if (data.user.role === 'guru') {
 function ForgotPasswordView({ onClose, onSwitch }: any) {
   const [step, setStep] = useState(1);
 
-  const [email, setEmail] = useState("");
-  const [token, setToken] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [token, setToken] = useState('');
+  const [password, setPassword] = useState('');
 
   const handleSend = async () => {
-    if (!email) return Alert.alert("Oops", "Email harus diisi.");
+    if (!email) return Alert.alert('Oops', 'Email harus diisi.');
 
     try {
-      const res = await fetch("http://localhost:5000/api/users/forgot-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch('http://localhost:5000/api/users/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       });
 
       const data = await res.json();
 
-      console.log("SEND RESPONSE:", data);
+      console.log('SEND RESPONSE:', data);
 
       if (!res.ok) {
-        Alert.alert("Gagal", data.message || "Gagal kirim kode");
+        Alert.alert('Gagal', data.message || 'Gagal kirim kode');
         return;
       }
 
-      Alert.alert("Berhasil", "Kode dikirim ke email kamu");
+      Alert.alert('Berhasil', 'Kode dikirim ke email kamu');
       setStep(2);
-
     } catch (err) {
       console.log(err);
-      Alert.alert("Error", "Gagal kirim email");
+      Alert.alert('Error', 'Gagal kirim email');
     }
   };
 
   const handleVerify = async () => {
-    if (!token) return Alert.alert("Oops", "Kode harus diisi.");
+    if (!token) return Alert.alert('Oops', 'Kode harus diisi.');
 
     try {
-      const res = await fetch("http://localhost:5000/api/users/verify-reset-token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, token }),
-      });
+      const res = await fetch(
+        'http://localhost:5000/api/users/verify-reset-token',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, token }),
+        },
+      );
 
       const data = await res.json();
 
-      console.log("VERIFY RESPONSE:", data);
+      console.log('VERIFY RESPONSE:', data);
 
       if (!res.ok) {
-        Alert.alert("Gagal", data.message || "Token tidak valid");
+        Alert.alert('Gagal', data.message || 'Token tidak valid');
         return;
       }
 
-      Alert.alert("Sukses", "Kode valid");
+      Alert.alert('Sukses', 'Kode valid');
       setStep(3);
-
     } catch (err) {
-      console.log("RESET ERROR:", err);
-      Alert.alert("Error", "Server error");
+      console.log('RESET ERROR:', err);
+      Alert.alert('Error', 'Server error');
     }
   };
 
   const handleReset = async () => {
-    if (!password) return Alert.alert("Oops", "Password harus diisi.");
+    if (!password) return Alert.alert('Oops', 'Password harus diisi.');
 
     try {
-      const res = await fetch("http://localhost:5000/api/users/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch('http://localhost:5000/api/users/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, token, password }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        Alert.alert("Gagal", data.message);
+        Alert.alert('Gagal', data.message);
         return;
       }
 
-      Alert.alert("Berhasil", "Password berhasil direset");
+      Alert.alert('Berhasil', 'Password berhasil direset');
       onSwitch();
-
     } catch {
-      Alert.alert("Error", "Server error");
+      Alert.alert('Error', 'Server error');
     }
   };
 
   return (
     <View style={styles.modalContent}>
       <View style={styles.handle} />
+
       <Text style={styles.modalTitle}>Reset Password</Text>
 
       {step === 1 && (
@@ -571,10 +744,14 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
             placeholderTextColor="#999"
             value={email}
             onChangeText={setEmail}
+            autoCapitalize="none"
           />
 
           <TouchableOpacity
-            style={[styles.modalButton, { backgroundColor: email ? "#3A4FE7" : "#AEB9FF" }]}
+            style={[
+              styles.modalButton,
+              { backgroundColor: email ? '#3A4FE7' : '#AEB9FF' },
+            ]}
             disabled={!email}
             onPress={handleSend}
           >
@@ -595,7 +772,10 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
           />
 
           <TouchableOpacity
-            style={[styles.modalButton, { backgroundColor: token ? "#3A4FE7" : "#AEB9FF" }]}
+            style={[
+              styles.modalButton,
+              { backgroundColor: token ? '#3A4FE7' : '#AEB9FF' },
+            ]}
             disabled={!token}
             onPress={handleVerify}
           >
@@ -613,7 +793,10 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
           />
 
           <TouchableOpacity
-            style={[styles.modalButton, { backgroundColor: password ? "#3A4FE7" : "#AEB9FF" }]}
+            style={[
+              styles.modalButton,
+              { backgroundColor: password ? '#3A4FE7' : '#AEB9FF' },
+            ]}
             disabled={!password}
             onPress={handleReset}
           >
