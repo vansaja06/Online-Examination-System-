@@ -153,12 +153,16 @@ setKelasSaya(list);
       const userData = await AsyncStorage.getItem('user');
       const user = JSON.parse(userData || '{}');
 
-      const res = await fetch('http://localhost:5000/api/class/join-class', {
+      console.log('USER:', user);
+      console.log('KODE:', kodeFinal);
+
+      const res = await fetch(
+        'http://localhost:5000/api/class/join-class', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
+        body: JSON.stringify({  
           kode: kodeFinal.toUpperCase(),
           userId: user._id,
           nama: user.nama,
@@ -166,6 +170,16 @@ setKelasSaya(list);
       });
 
      const data = await res.json();
+
+      console.log('RESPONSE:', data);
+
+      if (!res.ok) {
+        Alert.alert(
+          'Error',
+          data.message || 'Gagal join kelas',
+        );
+        return;
+      }
 
 console.log('DATA BACKEND:', data);
 

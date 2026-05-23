@@ -56,6 +56,28 @@ router.post('/join-class', async (req, res) => {
       });
     }
 
+    // FIX siswa undefined
+    if (!kelas.siswa) {
+      kelas.siswa = [];
+    }
+
+    // CEK SUDAH JOIN
+    const sudahMasuk = kelas.siswa.some(
+      s =>
+        s &&
+        (
+          s.id?.toString() === userId ||
+          s._id?.toString() === userId
+        ),
+    );
+
+    if (sudahMasuk) {
+      return res.status(400).json({
+        message: 'Sudah join kelas',
+      });
+    }
+
+    // PUSH SISWA
     kelas.siswa.push({
       id: userId,
       nama: nama || 'Siswa',
@@ -65,19 +87,20 @@ router.post('/join-class', async (req, res) => {
 
     console.log('KELAS SETELAH SAVE:', kelas);
 
-    // 🔥 INI PALING PENTING
     res.json({
+      success: true,
       message: 'Berhasil join',
-      kelas: kelas,
+      kelas,
     });
 
   } catch (err) {
-    console.log(err);
+  console.log('ERROR JOIN FULL:', err);
 
-    res.status(500).json({
-      message: err.message,
-    });
-  }
+  res.status(500).json({
+    message: err.message,
+    error: err,
+  });
+}
 });
 
 // ========================
