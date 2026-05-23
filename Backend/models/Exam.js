@@ -1,0 +1,64 @@
+import mongoose from "mongoose";
+
+const soalSchema = new mongoose.Schema({
+  pertanyaan: String,
+  pilihan: [String],
+  jawabanBenar: Number,
+});
+
+const examSchema = new mongoose.Schema(
+  {
+    kelasId: {
+      type: String,
+      required: true,
+    },
+
+    judul: {
+      type: String,
+      required: true,
+    },
+
+    tanggal: {
+      type: String,
+      required: true,
+    },
+
+    waktu: {
+      type: String,
+      required: true,
+    },
+
+    // 🔥 UBAH JADI NUMBER
+    durasi: {
+      type: Number,
+      required: true,
+    },
+
+    jumlahSoal: {
+      type: Number,
+      required: true,
+    },
+
+    soal: [soalSchema],
+
+    selesai: {
+      type: Number,
+      default: 0,
+    },
+
+    dikerjakan: {
+      type: Number,
+      default: 0,
+    },
+
+    belum: {
+      type: Number,
+      default: 0,
+    },
+  },
+  { timestamps: true }
+);
+
+const Exam = mongoose.model("Exam", examSchema);
+
+export default Exam;

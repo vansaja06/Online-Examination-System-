@@ -13,7 +13,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../App";
 import { Image, Check } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -22,7 +22,14 @@ type Props = NativeStackScreenProps<
 
 export default function BuatSoalDetail({ route, navigation }: Props) {
 
-  const { jumlahSoal, kelas } = route.params;
+    const {
+    jumlahSoal,
+    kelas,
+    judul,
+    tanggal,
+    waktu,
+    durasi,
+  } = route.params;
   const insets = useSafeAreaInsets();
 
   const [currentSoal, setCurrentSoal] = useState<number>(0);
@@ -36,21 +43,6 @@ export default function BuatSoalDetail({ route, navigation }: Props) {
       jawabanBenar: null as number | null,
     }))
   );
-
-  const simpanSoal = async (dataBaru: any) => {
-  try {
-    const key = `ujian_${kelas.id}`;
-
-    const stored = await AsyncStorage.getItem(key);
-    let list = stored ? JSON.parse(stored) : [];
-
-    list.push(dataBaru);
-
-    await AsyncStorage.setItem(key, JSON.stringify(list));
-  } catch (e) {
-    console.log("Gagal simpan soal", e);
-  }
-};
 
   return (
     <SafeAreaView style={styles.container}>
@@ -205,35 +197,78 @@ export default function BuatSoalDetail({ route, navigation }: Props) {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.btnNext}
-          onPress={async () => {
-  if (currentSoal < jumlahSoal - 1) {
-    setCurrentSoal(currentSoal + 1);
-  } else {
-    const dataUjian = {
-      id: Date.now(),
-      judul: "Ujian Matematika",
-      jumlahSoal: jumlahSoal,
-      soal: soalData,
+  style={styles.btnNext}
+  onPress={async () => {
 
-      selesai: 0,
-      dikerjakan: 0,
-      belum: jumlahSoal,
-      tanggal: "1 Des 2027",
-      durasi: "90 Menit",
-    };
+    if (currentSoal < jumlahSoal - 1) {
 
-    await simpanSoal(dataUjian); // 🔥 INI KUNCI
-    navigation.goBack(); // 🔥 balik ke KelolaKelas
-  }
-}}
-    >
-            <Text style={{ color: "#fff" }}>
-              {currentSoal === jumlahSoal - 1
-                ? "Publikasikan"
-                : "Selanjutnya"}
-            </Text>
-          </TouchableOpacity>
+      setCurrentSoal(currentSoal + 1);
+
+    } else {
+
+      try {
+
+        const dataUjian = {
+          kelasId: kelas._id,
+
+          judul,
+          tanggal,
+          waktu,
+          durasi: Number(durasi),
+
+          jumlahSoal,
+
+          soal: soalData,
+
+          selesai: 0,
+          dikerjakan: 0,
+          belum: 0,
+        };
+
+        console.log(dataUjian);
+
+        await axios.post(
+          "http://localhost:5000/api/exam/create",
+          dataUjian
+        );
+
+      Alert.alert(
+  "Berhasil",
+  "Ujian berhasil dipublikasikan",
+  [
+    {
+      text: "OK",
+
+      onPress: () => {
+
+        navigation.replace(
+          "DetailKelasGuru",
+          { kelas }
+        );
+
+      },
+    },
+  ]
+);
+
+      } catch (error) {
+
+        console.log(error);
+
+        Alert.alert(
+          "Error",
+          "Gagal menyimpan ujian"
+        );
+      }
+    }
+  }}
+>
+  <Text style={{ color: "#fff" }}>
+    {currentSoal === jumlahSoal - 1
+      ? "Publikasikan"
+      : "Selanjutnya"}
+  </Text>
+</TouchableOpacity>
         </View>
       </ScrollView>
     </SafeAreaView>

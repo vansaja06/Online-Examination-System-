@@ -62,8 +62,14 @@ router.post("/join-class", async (req, res) => {
       });
     }
 
-    const sudahMasuk = kelas.siswa.find(
-      (s) => s.id.toString() === userId
+    // 🔥 FIX ERROR DI SINI
+    const sudahMasuk = kelas.siswa.some(
+      (s) =>
+        s &&
+        (
+          s.id?.toString() === userId ||
+          s._id?.toString() === userId
+        )
     );
 
     if (sudahMasuk) {
@@ -72,12 +78,15 @@ router.post("/join-class", async (req, res) => {
       });
     }
 
+    // 🔥 PUSH SISWA
     kelas.siswa.push({
       id: userId,
-      nama,
+      nama: nama || "Siswa",
     });
 
     await kelas.save();
+
+    console.log("KELAS SETELAH SAVE:", kelas);
 
     res.json({
       message: "Berhasil join",
@@ -85,6 +94,7 @@ router.post("/join-class", async (req, res) => {
     });
 
   } catch (err) {
+
     console.log("ERROR SERVER:", err);
 
     res.status(500).json({

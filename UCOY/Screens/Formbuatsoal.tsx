@@ -63,7 +63,13 @@ export default function Formbuatsoal({ navigation, route }: any) {
 
     navigation.navigate('BuatSoalDetail', {
       jumlahSoal: parseInt(jumlahSoal),
+
       kelas: route.params.kelas,
+
+      judul,
+      tanggal,
+      waktu,
+      durasi,
     });
   };
   return (
