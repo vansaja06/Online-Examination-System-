@@ -40,10 +40,10 @@ export default function Siswa({ navigation, route }: any) {
   const [kelasSaya, setKelasSaya] = useState<any[]>([]);
   const [activeBanner, setActiveBanner] = useState(0);
   const [nama, setNama] = useState('');
-const [avatar, setAvatar] = useState('');
+  const [avatar, setAvatar] = useState('');
 
-const [kelasProfile, setKelasProfile] = useState('');
-const [jurusanProfile, setJurusanProfile] = useState('');
+  const [kelasProfile, setKelasProfile] = useState('');
+  const [jurusanProfile, setJurusanProfile] = useState('');
 
   // =========================
   // LOAD KELAS
@@ -69,34 +69,30 @@ const [jurusanProfile, setJurusanProfile] = useState('');
 
     const savedAvatar = await AsyncStorage.getItem(getAvatarKey(user));
 
-   const finalNama = savedProfile.nama || user.nama || 'Siswa';
+    const finalNama = savedProfile.nama || user.nama || 'Siswa';
 
-const finalAvatar =
-  savedAvatar ||
-  savedProfile.avatar ||
-  user.avatar ||
-  '';
+    const finalAvatar = savedAvatar || savedProfile.avatar || user.avatar || '';
 
-const finalKelas = savedProfile.kelas || user.kelas || '';
-const finalJurusan = savedProfile.jurusan || user.jurusan || '';
+    const finalKelas = savedProfile.kelas || user.kelas || '';
+    const finalJurusan = savedProfile.jurusan || user.jurusan || '';
 
-setNama(finalNama);
-setAvatar(finalAvatar);
+    setNama(finalNama);
+    setAvatar(finalAvatar);
 
-setKelasProfile(finalKelas);
-setJurusanProfile(finalJurusan);
+    setKelasProfile(finalKelas);
+    setJurusanProfile(finalJurusan);
 
     await AsyncStorage.setItem(
-  'user',
-  JSON.stringify({
-    ...user,
-    ...savedProfile,
-    nama: finalNama,
-    avatar: finalAvatar,
-    kelas: finalKelas,
-    jurusan: finalJurusan,
-  }),
-);
+      'user',
+      JSON.stringify({
+        ...user,
+        ...savedProfile,
+        nama: finalNama,
+        avatar: finalAvatar,
+        kelas: finalKelas,
+        jurusan: finalJurusan,
+      }),
+    );
 
     const kelasUser = list.filter((k: any) =>
       k.siswa?.some((s: any) => s.id?.toString() === user._id),
@@ -298,41 +294,45 @@ setJurusanProfile(finalJurusan);
 
         {/* ================= INFO ================= */}
 
-      <View style={styles.infoContainer}>
-  <Text style={styles.infoLabel}>Kamu duduk di:</Text>
+        <View style={styles.infoContainer}>
+          <Text style={styles.infoLabel}>Kamu duduk di:</Text>
 
-  <View
-    style={[
-      styles.infoBadge,
-      kelasProfile ? styles.infoBadgeFilled : styles.infoBadgeEmpty,
-    ]}
-  >
-    <Text
-      style={[
-        styles.infoBadgeText,
-        kelasProfile ? styles.infoBadgeTextFilled : styles.infoBadgeTextEmpty,
-      ]}
-    >
-     {kelasProfile ? `Kelas ${kelasProfile}` : 'Data Kosong'}
-    </Text>
-  </View>
+          <View
+            style={[
+              styles.infoBadge,
+              kelasProfile ? styles.infoBadgeFilled : styles.infoBadgeEmpty,
+            ]}
+          >
+            <Text
+              style={[
+                styles.infoBadgeText,
+                kelasProfile
+                  ? styles.infoBadgeTextFilled
+                  : styles.infoBadgeTextEmpty,
+              ]}
+            >
+              {kelasProfile ? `Kelas ${kelasProfile}` : 'Data Kosong'}
+            </Text>
+          </View>
 
-  <View
-    style={[
-      styles.infoBadge,
-      jurusanProfile ? styles.infoBadgeFilled : styles.infoBadgeEmpty,
-    ]}
-  >
-    <Text
-      style={[
-        styles.infoBadgeText,
-        jurusanProfile ? styles.infoBadgeTextFilled : styles.infoBadgeTextEmpty,
-      ]}
-    >
-      {jurusanProfile ? `Jurusan ${jurusanProfile}` : 'Data Kosong'}
-    </Text>
-  </View>
-</View>
+          <View
+            style={[
+              styles.infoBadge,
+              jurusanProfile ? styles.infoBadgeFilled : styles.infoBadgeEmpty,
+            ]}
+          >
+            <Text
+              style={[
+                styles.infoBadgeText,
+                jurusanProfile
+                  ? styles.infoBadgeTextFilled
+                  : styles.infoBadgeTextEmpty,
+              ]}
+            >
+              {jurusanProfile ? `Jurusan ${jurusanProfile}` : 'Data Kosong'}
+            </Text>
+          </View>
+        </View>
 
         {/* ================= BANNER ================= */}
 
@@ -1022,22 +1022,20 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
 
-infoBadgeEmpty: {
-  backgroundColor: '#EFEFEF',
-},
+  infoBadgeEmpty: {
+    backgroundColor: '#EFEFEF',
+  },
 
-infoBadgeFilled: {
-  backgroundColor: 'rgba(29, 26, 155, 0.2)',
-},
+  infoBadgeFilled: {
+    backgroundColor: 'rgba(29, 26, 155, 0.2)',
+  },
 
+  infoBadgeTextEmpty: {
+    color: '#1D1A9B',
+    opacity: 20,
+  },
 
-
-infoBadgeTextEmpty: {
-  color: '#1D1A9B',
-  opacity:20
-},
-
-infoBadgeTextFilled: {
-  color: '#1D1A9B',
-},
+  infoBadgeTextFilled: {
+    color: '#1D1A9B',
+  },
 });

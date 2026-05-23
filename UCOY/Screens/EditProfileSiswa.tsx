@@ -13,7 +13,7 @@ import {
   PanResponder,
   Dimensions,
   Alert,
-  Platform
+  Platform,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {
@@ -36,8 +36,7 @@ const avatarOptions = [
   'https://api.dicebear.com/7.x/adventurer/png?seed=Sophia',
 ];
 
-const defaultSiswaAvatar =
-  'https://api.dicebear.com/7.x/adventurer/png?seed=Ryan';
+const defaultSiswaAvatar = '';
 
 const getProfileKey = (userData: any) => {
   const email = userData?.email?.toString().trim().toLowerCase();
@@ -82,16 +81,16 @@ export default function EditProfileSiswa({ navigation }: any) {
   const [nis, setNis] = useState('');
 
   const [phone, setPhone] = useState('');
-const [tanggal, setTanggal] = useState('');
+  const [tanggal, setTanggal] = useState('');
 
-const [tanggalDate, setTanggalDate] = useState(new Date());
-const [showDatePicker, setShowDatePicker] = useState(false);
+  const [tanggalDate, setTanggalDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   const [gender, setGender] = useState('Laki-Laki');
-  const [kelas, setKelas] = useState('11 SMK');
-  const [jurusan, setJurusan] = useState('PPLG');
+  const [kelas, setKelas] = useState('');
+const [jurusan, setJurusan] = useState('');
 
-  const [selectedAvatar, setSelectedAvatar] = useState(avatarOptions[0]);
+const [selectedAvatar, setSelectedAvatar] = useState('');
 
   const screenHeight = Dimensions.get('window').height;
 
@@ -121,10 +120,10 @@ const [showDatePicker, setShowDatePicker] = useState(false);
           ...parsed,
           ...savedProfile,
           avatar:
-            savedAvatar ||
-            savedProfile.avatar ||
-            parsed.avatar ||
-            defaultSiswaAvatar,
+  savedAvatar ||
+  savedProfile.avatar ||
+  parsed.avatar ||
+  '',
         };
 
         setUser(finalUser);
@@ -181,15 +180,15 @@ const [showDatePicker, setShowDatePicker] = useState(false);
   };
 
   const handleChangeTanggal = (event: any, selectedDate?: Date) => {
-  if (Platform.OS === 'android') {
-    setShowDatePicker(false);
-  }
+    if (Platform.OS === 'android') {
+      setShowDatePicker(false);
+    }
 
-  if (selectedDate) {
-    setTanggalDate(selectedDate);
-    setTanggal(formatTanggalIndonesia(selectedDate));
-  }
-};
+    if (selectedDate) {
+      setTanggalDate(selectedDate);
+      setTanggal(formatTanggalIndonesia(selectedDate));
+    }
+  };
 
   // DRAG
   const panResponder = PanResponder.create({
@@ -252,12 +251,14 @@ const [showDatePicker, setShowDatePicker] = useState(false);
 
       {/* PROFILE */}
       <View style={styles.topSection}>
-        <Image
-          source={{
-            uri: selectedAvatar,
-          }}
-          style={styles.profileImage}
-        />
+       <Image
+  source={
+    selectedAvatar
+      ? { uri: selectedAvatar }
+      : require('./profile.png')
+  }
+  style={styles.profileImage}
+/>
 
         <Text style={styles.profileName}>{nama || 'Siswa'}</Text>
       </View>
@@ -317,36 +318,36 @@ const [showDatePicker, setShowDatePicker] = useState(false);
           </View>
 
           {/* TANGGAL LAHIR */}
-         <Text style={styles.label}>Tanggal Lahir</Text>
+          <Text style={styles.label}>Tanggal Lahir</Text>
 
-<TouchableOpacity
-  style={styles.inputWrapper}
-  activeOpacity={0.8}
-  onPress={() => setShowDatePicker(true)}
->
-  <Calendar size={20} color="#333" />
+          <TouchableOpacity
+            style={styles.inputWrapper}
+            activeOpacity={0.8}
+            onPress={() => setShowDatePicker(true)}
+          >
+            <Calendar size={20} color="#333" />
 
-  <Text
-    style={[
-      styles.dateText,
-      {
-        color: tanggal ? '#111' : '#999',
-      },
-    ]}
-  >
-    {tanggal || 'Pilih tanggal lahir'}
-  </Text>
-</TouchableOpacity>
+            <Text
+              style={[
+                styles.dateText,
+                {
+                  color: tanggal ? '#111' : '#999',
+                },
+              ]}
+            >
+              {tanggal || 'Pilih tanggal lahir'}
+            </Text>
+          </TouchableOpacity>
 
-{showDatePicker && (
-  <DateTimePicker
-    value={tanggalDate}
-    mode="date"
-    display={Platform.OS === 'ios' ? 'spinner' : 'calendar'}
-    onChange={handleChangeTanggal}
-    maximumDate={new Date()}
-  />
-)}
+          {showDatePicker && (
+            <DateTimePicker
+              value={tanggalDate}
+              mode="date"
+              display={Platform.OS === 'ios' ? 'spinner' : 'calendar'}
+              onChange={handleChangeTanggal}
+              maximumDate={new Date()}
+            />
+          )}
           {/* GENDER + NIS */}
           <View style={styles.row}>
             <View style={styles.half}>
@@ -387,15 +388,17 @@ const [showDatePicker, setShowDatePicker] = useState(false);
 
               <View style={styles.pickerContainer}>
                 <Picker
-                  selectedValue={kelas}
-                  onValueChange={itemValue => setKelas(itemValue)}
-                >
-                  <Picker.Item label="10 SMK" value="10 SMK" />
+  selectedValue={kelas}
+  onValueChange={itemValue => setKelas(itemValue)}
+>
+  <Picker.Item label="Pilih Kelas" value="" />
 
-                  <Picker.Item label="11 SMK" value="11 SMK" />
+  <Picker.Item label="10 SMK" value="10 SMK" />
 
-                  <Picker.Item label="12 SMK" value="12 SMK" />
-                </Picker>
+  <Picker.Item label="11 SMK" value="11 SMK" />
+
+  <Picker.Item label="12 SMK" value="12 SMK" />
+</Picker>
               </View>
             </View>
 
@@ -404,15 +407,17 @@ const [showDatePicker, setShowDatePicker] = useState(false);
 
               <View style={styles.pickerContainer}>
                 <Picker
-                  selectedValue={jurusan}
-                  onValueChange={itemValue => setJurusan(itemValue)}
-                >
-                  <Picker.Item label="PPLG" value="PPLG" />
+  selectedValue={jurusan}
+  onValueChange={itemValue => setJurusan(itemValue)}
+>
+  <Picker.Item label="Pilih Jurusan" value="" />
 
-                  <Picker.Item label="TJKT" value="TJKT" />
+  <Picker.Item label="PPLG" value="PPLG" />
 
-                  <Picker.Item label="DKV" value="DKV" />
-                </Picker>
+  <Picker.Item label="TJKT" value="TJKT" />
+
+  <Picker.Item label="DKV" value="DKV" />
+</Picker>
               </View>
             </View>
           </View>
@@ -596,9 +601,9 @@ const styles = StyleSheet.create({
   },
 
   dateText: {
-  flex: 1,
-  marginLeft: 10,
-  fontSize: 14,
-  fontWeight: '500',
-},
+    flex: 1,
+    marginLeft: 10,
+    fontSize: 14,
+    fontWeight: '500',
+  },
 });
