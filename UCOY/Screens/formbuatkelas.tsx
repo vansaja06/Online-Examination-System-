@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -8,16 +8,34 @@ import {
   SafeAreaView,
   Platform,
   StatusBar,
-  Image
+  Image,
 } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Orientation from 'react-native-orientation-locker';
+
 
 export default function FormBuatKelas({ navigation }: any) {
+  
   const [judul, setJudul] = useState("");
   const [tingkat, setTingkat] = useState("");
-
   const isFilled = judul && tingkat;
+
+  useEffect(() => {
+  const focusListener = navigation.addListener("focus", () => {
+    Orientation.lockToPortrait();
+  });
+
+  const blurListener = navigation.addListener("blur", () => {
+    Orientation.unlockAllOrientations();
+  });
+
+  return () => {
+    focusListener();
+    blurListener();
+    Orientation.unlockAllOrientations();
+  };
+}, [navigation]);
 
  const simpanKelas = async () => {
   if (!isFilled) return;
@@ -59,8 +77,9 @@ export default function FormBuatKelas({ navigation }: any) {
     navigation.goBack();
   } catch (err) {
     console.log("Gagal membuat kelas:", err);
-  }
+  }  
 };
+
 
   return (
     <SafeAreaView style={styles.container}>

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Orientation from 'react-native-orientation-locker';
 
 const { width, height } = Dimensions.get('window');
 
@@ -24,33 +25,35 @@ export default function ChooseRole() {
   
 
   const navigation = useNavigation();
-useEffect(() => {
-  const checkLogin = async () => {
-    try {
-      const user = await AsyncStorage.getItem("user");
 
-      if (user) {
-        const parsed = JSON.parse(user);
+  useEffect(() => {
+    const checkLogin = async () => {
+      try {
+        const user = await AsyncStorage.getItem("user");
 
-        if (parsed.role === "guru") {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: "Guru" as never }],
-          });
-        } else {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: "Siswa" as never }],
-          });
+        if (user) {
+          const parsed = JSON.parse(user);
+
+          if (parsed.role === "guru") {
+            navigation.reset({
+              index: 0,
+              routes: [{ name: "Guru" as never }],
+            });
+          } else {
+            navigation.reset({
+              index: 0,
+              routes: [{ name: "Siswa" as never }],
+            });
+          }
         }
+      } catch (error) {
+        console.log("Error check login:", error);
       }
-    } catch (error) {
-      console.log("Error check login:", error);
-    }
-  };
+    };
 
-  checkLogin();
-}, []);
+    checkLogin();
+  }, []);
+
   const floatAnim = useRef(new Animated.Value(0)).current;
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(height)).current;
@@ -125,6 +128,22 @@ useEffect(() => {
     });
   };
 
+  useEffect(() => {
+  const focusListener = navigation.addListener('focus', () => {
+    Orientation.lockToPortrait();
+  });
+
+  const blurListener = navigation.addListener('blur', () => {
+    Orientation.unlockAllOrientations();
+  });
+
+  return () => {
+    focusListener();
+    blurListener();
+    Orientation.unlockAllOrientations();
+  };
+}, [navigation]);
+
   return (
     <View style={styles.container}>
       <Animated.Image
@@ -145,7 +164,6 @@ useEffect(() => {
         <Text style={styles.title}>Halo Sobat Ucoy!</Text>
         <Text style={styles.subtitle}>Sebagai peran apakah kamu di sini?</Text>
 
-        {/* GURU */}
         <TouchableOpacity
           style={styles.option}
           onPress={() => setSelectedRole('guru')}
@@ -165,7 +183,6 @@ useEffect(() => {
           </View>
         </TouchableOpacity>
 
-        {/* SISWA */}
         <TouchableOpacity
           style={styles.option}
           onPress={() => setSelectedRole('siswa')}
@@ -184,15 +201,10 @@ useEffect(() => {
           </View>
         </TouchableOpacity>
 
-        {/* ================================ */}
-        {/* ⭐ FIX DIPASANG DI SINI */}
-        {/* ================================ */}
-
         <TouchableOpacity
           style={[styles.button, { opacity: selectedRole ? 1 : 0.5 }]}
           disabled={!selectedRole}
           onPress={async () => {
-            // ⭐ FIX: Simpan role ke AsyncStorage sebelum register
             if (selectedRole) {
               await AsyncStorage.setItem("role", selectedRole);
             }
@@ -201,7 +213,6 @@ useEffect(() => {
         >
           <Text style={styles.buttonText}>Pilih Peranmu</Text>
         </TouchableOpacity>
-
       </View>
 
       {(showRegister || showLogin || showForgot) && (
@@ -242,7 +253,33 @@ useEffect(() => {
   );
 }
 
+function PasswordInput({ placeholder, value, onChangeText }: any) {
+  const [showPassword, setShowPassword] = useState(false);
 
+  return (
+    <View style={styles.passwordContainer}>
+      <TextInput
+        style={styles.passwordInput}
+        placeholder={placeholder}
+        placeholderTextColor="#999"
+        secureTextEntry={!showPassword}
+        value={value}
+        onChangeText={onChangeText}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+
+      <TouchableOpacity
+        style={styles.eyeButton}
+        onPress={() => setShowPassword(!showPassword)}
+      >
+        <Text style={styles.eyeIcon}>
+          {showPassword ? "👁️" : "🙈"}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
 
 // ================= REGISTER VIEW =================
 
@@ -252,48 +289,57 @@ function RegisterView({ onClose, onSwitch, role, navigation }: any) {
   const [password, setPassword] = useState('');
   const isFilled = nama && email && password;
 
- const handleRegister = async () => {
-  try {
-    const response = await fetch('http://localhost:5000/api/users/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nama, email, password, role }),
-    });
+  const handleRegister = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/users/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+  email,
+  password,
+  role: await AsyncStorage.getItem("role"),
+}),
+      });
 
-    const data = await response.json();
+      const data = await response.json();
 
-    if (!response.ok) {
-      Alert.alert('Gagal', data.message || 'Terjadi kesalahan.');
-      return;
-    }
+      if (!response.ok) {
+        Alert.alert('Gagal', data.message || 'Terjadi kesalahan.');
+        return;
+      }
 
-    // 🔥 SIMPAN USER LENGKAP (INI YANG PENTING)
       const userData = {
-    ...data.user,
-    nama: data.user?.nama || nama,
-    email: data.user?.email || email,
-    role: role,
-};
+        ...data.user,
+        nama: data.user?.nama || nama,
+        email: data.user?.email || email,
+        role: role,
+      };
 
-    await AsyncStorage.setItem("user", JSON.stringify(userData));
+      await AsyncStorage.setItem("user", JSON.stringify(userData));
 
-    Alert.alert('Sukses', 'Registrasi berhasil!');
+      Alert.alert('Sukses', 'Registrasi berhasil!');
 
-    if (role === 'guru') navigation.navigate('Guru');
-    else navigation.navigate('Siswa');
+      if (role === 'guru') navigation.navigate('Guru');
+      else navigation.navigate('Siswa');
 
-  } catch (err) {
-    Alert.alert('Error', 'Tidak bisa terhubung ke server.');
-  }
-};
+    } catch (err) {
+      Alert.alert('Error', 'Tidak bisa terhubung ke server.');
+    }
+  };
+
   return (
     <View style={styles.modalContent}>
       <View style={styles.handle} />
       <Text style={styles.modalTitle}>Daftar Akun Baru ({role})</Text>
 
       <TextInput style={styles.input} placeholder="Nama Lengkap" placeholderTextColor="#999" value={nama} onChangeText={setNama} />
-      <TextInput style={styles.input} placeholder="Email"  placeholderTextColor="#999" value={email} onChangeText={setEmail} keyboardType="email-address" />
-      <TextInput style={styles.input} placeholder="Kata Sandi" placeholderTextColor="#999"  secureTextEntry  value={password} onChangeText={setPassword} />
+      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#999" value={email} onChangeText={setEmail} keyboardType="email-address" />
+
+      <PasswordInput
+        placeholder="Kata Sandi"
+        value={password}
+        onChangeText={setPassword}
+      />
 
       <TouchableOpacity
         style={[
@@ -317,8 +363,6 @@ function RegisterView({ onClose, onSwitch, role, navigation }: any) {
   );
 }
 
-
-
 // ================= LOGIN VIEW =================
 
 function LoginView({ onClose, onSwitch, onForgot, navigation }: any) {
@@ -327,56 +371,76 @@ function LoginView({ onClose, onSwitch, onForgot, navigation }: any) {
   const isFilled = email && password;
 
   const handleLogin = async () => {
-  try {
-    console.log("LOGIN CLICKED");
-    
-    const response = await fetch('http://localhost:5000/api/users/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    });
+    try {
+      console.log("LOGIN CLICKED");
 
-    const data = await response.json();
+      const response = await fetch('http://localhost:5000/api/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
 
-    if (!response.ok) {
-      Alert.alert('Gagal', data.message || 'Login gagal.');
-      return;
+      const data = await response.json();
+
+      if (!response.ok) {
+  Alert.alert(
+    'Gagal',
+    'Login gagal'
+  );
+  return;
+}
+
+      const oldUser = await AsyncStorage.getItem("user");
+
+      const parsedOldUser = oldUser
+        ? JSON.parse(oldUser)
+        : {};
+
+      const userData = {
+        ...parsedOldUser,
+        ...data.user,
+        nama: data.user?.nama || parsedOldUser.nama,
+        email: data.user?.email || parsedOldUser.email,
+      };
+
+      await AsyncStorage.setItem("user", JSON.stringify(userData));
+
+      Alert.alert('Berhasil', 'Login sukses!');
+
+    const selectedRole = await AsyncStorage.getItem("role");
+
+if (data.user.role !== selectedRole) {
+  Alert.alert(
+    "Gagal",
+    "Login gagal"
+  );
+  return;
+}
+
+if (data.user.role === 'guru') {
+  navigation.navigate('Guru');
+} else {
+  navigation.navigate('Siswa');
+}
+
+    } catch (err) {
+      console.log("LOGIN ERROR:", err);
+      Alert.alert("Error", JSON.stringify(err));
     }
-
-    // 🔥 SIMPAN USER LENGKAP (INI KUNCI)
-    const oldUser = await AsyncStorage.getItem("user");
-
-    const parsedOldUser = oldUser
-      ? JSON.parse(oldUser)
-      : {};
-
-    const userData = {
-      ...parsedOldUser, // 🔥 ambil data lama
-      ...data.user,     // 🔥 update data backend
-      nama: data.user?.nama || parsedOldUser.nama,
-      email: data.user?.email || parsedOldUser.email,
-    };
-
-await AsyncStorage.setItem("user", JSON.stringify(userData));
-
-    Alert.alert('Berhasil', 'Login sukses!');
-
-    if (data.user.role === 'guru') navigation.navigate('Guru');
-    else navigation.navigate('Siswa');
-
-  } catch (err) {
-     console.log("LOGIN ERROR:", err);
-  Alert.alert("Error", JSON.stringify(err));
-  }
-};
+  };
 
   return (
     <View style={styles.modalContent}>
       <View style={styles.handle} />
       <Text style={styles.modalTitle}>Masuk Akun</Text>
 
-      <TextInput style={styles.input} placeholder="Email"  placeholderTextColor="#999" value={email} onChangeText={setEmail} keyboardType="email-address" />
-      <TextInput style={styles.input} placeholder="Kata Sandi"  placeholderTextColor="#999" secureTextEntry value={password} onChangeText={setPassword} />
+      <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#999" value={email} onChangeText={setEmail} keyboardType="email-address" />
+
+      <PasswordInput
+        placeholder="Kata Sandi"
+        value={password}
+        onChangeText={setPassword}
+      />
 
       <TouchableOpacity
         style={[
@@ -404,8 +468,6 @@ await AsyncStorage.setItem("user", JSON.stringify(userData));
   );
 }
 
-
-
 // ================= FORGOT VIEW =================
 
 function ForgotPasswordView({ onClose, onSwitch }: any) {
@@ -415,65 +477,62 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
   const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
 
-  // ================= STEP 1: KIRIM EMAIL =================
   const handleSend = async () => {
-  if (!email) return Alert.alert("Oops", "Email harus diisi.");
+    if (!email) return Alert.alert("Oops", "Email harus diisi.");
 
-  try {
-    const res = await fetch("http://localhost:5000/api/users/forgot-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
+    try {
+      const res = await fetch("http://localhost:5000/api/users/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-    console.log("SEND RESPONSE:", data);
+      console.log("SEND RESPONSE:", data);
 
-    if (!res.ok) {
-      Alert.alert("Gagal", data.message || "Gagal kirim kode");
-      return;
+      if (!res.ok) {
+        Alert.alert("Gagal", data.message || "Gagal kirim kode");
+        return;
+      }
+
+      Alert.alert("Berhasil", "Kode dikirim ke email kamu");
+      setStep(2);
+
+    } catch (err) {
+      console.log(err);
+      Alert.alert("Error", "Gagal kirim email");
     }
+  };
 
-    Alert.alert("Berhasil", "Kode dikirim ke email kamu");
-    setStep(2);
+  const handleVerify = async () => {
+    if (!token) return Alert.alert("Oops", "Kode harus diisi.");
 
-  } catch (err) {
-    console.log(err);
-    Alert.alert("Error", "Gagal kirim email");
-  }
-};
+    try {
+      const res = await fetch("http://localhost:5000/api/users/verify-reset-token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, token }),
+      });
 
-  // ================= STEP 2: VERIFIKASI KODE =================
- const handleVerify = async () => {
-  if (!token) return Alert.alert("Oops", "Kode harus diisi.");
+      const data = await res.json();
 
-  try {
-    const res = await fetch("http://localhost:5000/api/users/verify-reset-token", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, token }),
-    });
+      console.log("VERIFY RESPONSE:", data);
 
-    const data = await res.json();
+      if (!res.ok) {
+        Alert.alert("Gagal", data.message || "Token tidak valid");
+        return;
+      }
 
-    console.log("VERIFY RESPONSE:", data);
+      Alert.alert("Sukses", "Kode valid");
+      setStep(3);
 
-    if (!res.ok) {
-      Alert.alert("Gagal", data.message || "Token tidak valid");
-      return;
+    } catch (err) {
+      console.log("RESET ERROR:", err);
+      Alert.alert("Error", "Server error");
     }
+  };
 
-    Alert.alert("Sukses", "Kode valid");
-    setStep(3);
-
-  } catch (err) {
-    console.log("RESET ERROR:", err);
-    Alert.alert("Error", "Server error");
-  }
-};
-
-  // ================= STEP 3: RESET PASSWORD =================
   const handleReset = async () => {
     if (!password) return Alert.alert("Oops", "Password harus diisi.");
 
@@ -492,7 +551,7 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
       }
 
       Alert.alert("Berhasil", "Password berhasil direset");
-      onSwitch(); // balik ke login
+      onSwitch();
 
     } catch {
       Alert.alert("Error", "Server error");
@@ -504,7 +563,6 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
       <View style={styles.handle} />
       <Text style={styles.modalTitle}>Reset Password</Text>
 
-      {/* ================= STEP 1 ================= */}
       {step === 1 && (
         <>
           <TextInput
@@ -525,7 +583,6 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
         </>
       )}
 
-      {/* ================= STEP 2 ================= */}
       {step === 2 && (
         <>
           <TextInput
@@ -547,14 +604,10 @@ function ForgotPasswordView({ onClose, onSwitch }: any) {
         </>
       )}
 
-      {/* ================= STEP 3 ================= */}
       {step === 3 && (
         <>
-          <TextInput
-            style={styles.input}
+          <PasswordInput
             placeholder="Password baru"
-            placeholderTextColor="#999"
-            secureTextEntry
             value={password}
             onChangeText={setPassword}
           />
@@ -680,6 +733,31 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     marginVertical: 8,
+    color: '#111',
+    fontSize: 16,
+  },
+  passwordContainer: {
+    width: '100%',
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 12,
+    marginVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 12,
+    color: '#111',
+    fontSize: 16,
+  },
+  eyeButton: {
+    paddingLeft: 10,
+    paddingVertical: 8,
+  },
+  eyeIcon: {
+    fontSize: 20,
   },
   modalButton: {
     width: '100%',

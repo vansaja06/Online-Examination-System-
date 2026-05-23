@@ -11,9 +11,26 @@ import {
 import { ChevronLeft, Bell, User } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Footerguru from '../Components/Footerguru';
+import Orientation from 'react-native-orientation-locker';
 
 export default function Profileguru({ navigation }: any) {
   const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+  const focusListener = navigation.addListener('focus', () => {
+    Orientation.lockToPortrait();
+  });
+
+  const blurListener = navigation.addListener('blur', () => {
+    Orientation.unlockAllOrientations();
+  });
+
+  return () => {
+    focusListener();
+    blurListener();
+    Orientation.unlockAllOrientations();
+  };
+}, [navigation]);
 
   useEffect(() => {
     const loadUser = async () => {

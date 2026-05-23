@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -14,6 +14,7 @@ import {
 import { ChevronLeft } from 'lucide-react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../App';
+import Orientation from 'react-native-orientation-locker';
 
 // ✅ TYPE HARUS DI ATAS
 type Props = NativeStackScreenProps<RootStackParamList, 'Formbuatsoal'>;
@@ -24,6 +25,22 @@ export default function Formbuatsoal({ navigation, route }: any) {
   const [waktu, setWaktu] = useState('');
   const [durasi, setDurasi] = useState('');
   const [jumlahSoal, setJumlahSoal] = useState('');
+
+  useEffect(() => {
+  const focusListener = navigation.addListener("focus", () => {
+    Orientation.lockToPortrait();
+  });
+
+  const blurListener = navigation.addListener("blur", () => {
+    Orientation.unlockAllOrientations();
+  });
+
+  return () => {
+    focusListener();
+    blurListener();
+    Orientation.unlockAllOrientations();
+  };
+}, [navigation]);
 
   // ✅ SATU handleNext saja
   const isValidTime = (time: string) => {

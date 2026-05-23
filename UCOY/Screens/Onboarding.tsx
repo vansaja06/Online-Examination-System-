@@ -14,6 +14,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../App';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ChevronRight } from 'lucide-react-native';
+import Orientation from 'react-native-orientation-locker';
 
 const { width, height } = Dimensions.get('window');
 
@@ -137,6 +138,22 @@ export default function Onboarding({ navigation }: Props) {
   const handleSkip = () => {
     navigation.replace('ChooseRole');
   };
+
+  useEffect(() => {
+  const focusListener = navigation.addListener('focus', () => {
+    Orientation.lockToPortrait();
+  });
+
+  const blurListener = navigation.addListener('blur', () => {
+    Orientation.unlockAllOrientations();
+  });
+
+  return () => {
+    focusListener();
+    blurListener();
+    Orientation.unlockAllOrientations();
+  };
+}, [navigation]);
 
   return (
     <View style={styles.container}>

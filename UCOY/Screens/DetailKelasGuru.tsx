@@ -19,7 +19,7 @@ import { useEffect } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
 import QRCode from "react-native-qrcode-svg";
-
+import Orientation from 'react-native-orientation-locker';
 
 
 export default function KelolaKelas({ navigation, route }: any) {
@@ -30,6 +30,22 @@ export default function KelolaKelas({ navigation, route }: any) {
   const kodeKelas = kelas?.kode || "-";
   const judulKelas = `${mapel} Kelas ${tingkat}`;
   const [showQR, setShowQR] = useState(false);
+
+  useEffect(() => {
+  const focusListener = navigation.addListener("focus", () => {
+    Orientation.lockToPortrait();
+  });
+
+  const blurListener = navigation.addListener("blur", () => {
+    Orientation.unlockAllOrientations();
+  });
+
+  return () => {
+    focusListener();
+    blurListener();
+    Orientation.unlockAllOrientations();
+  };
+}, [navigation]);
 
   const [ujianList, setUjianList] = useState<any[]>([]);
 

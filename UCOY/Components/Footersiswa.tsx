@@ -7,19 +7,16 @@ import {
   Dimensions,
   Platform,
 } from "react-native";
-
 import Svg, { Path } from "react-native-svg";
-
 import {
   House,
   UserRound,
   BookOpen,
 } from "lucide-react-native";
-
 import { useNavigation } from "@react-navigation/native";
-
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../App";
+
 
 const { width } = Dimensions.get("window");
 

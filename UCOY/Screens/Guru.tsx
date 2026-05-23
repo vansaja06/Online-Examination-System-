@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   SafeAreaView,
   Alert,
+  TextInput,
 } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import Footerguru from '../Components/Footerguru';
@@ -15,10 +16,11 @@ import { Dimensions } from 'react-native';
 import {
   Users,
   BookOpen,
-  Settings,
-  Trash2,
+  Bell,
+  Search
 } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Orientation from 'react-native-orientation-locker';
 import { useEffect, useState } from 'react';
 
 interface KelasType {
@@ -36,6 +38,33 @@ export default function Guru({ navigation }: any) {
   const [showDropdown, setShowDropdown] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [kelas, setKelas] = useState<KelasType[]>([]);
+  const [searchText, setSearchText] = useState('');
+
+  const filteredKelas = kelas.filter((item) => {
+  const keyword = searchText.toLowerCase();
+
+  return (
+    item.namaKelas?.toLowerCase().includes(keyword) ||
+    item.mapel?.toLowerCase().includes(keyword)
+  );
+});
+
+useEffect(() => {
+  const focusListener = navigation.addListener('focus', () => {
+    Orientation.lockToPortrait();
+  });
+
+  const blurListener = navigation.addListener('blur', () => {
+    Orientation.unlockAllOrientations();
+  });
+
+  return () => {
+    focusListener();
+    blurListener();
+    Orientation.unlockAllOrientations();
+  };
+}, [navigation]);
+
   const loadKelas = async () => {
   try {
     const savedUser = await AsyncStorage.getItem("user");
@@ -85,10 +114,7 @@ export default function Guru({ navigation }: any) {
     navigation.navigate('formbuatkelas' as never);
   };
 
-  const handleLogout = async () => {
-    await AsyncStorage.removeItem("user");
-    navigation.replace("ChooseRole" as never);
-  };
+  
 
  const handleDeleteClass = async (id: string) => {
   Alert.alert('Hapus Kelas', 'Yakin ingin menghapus kelas ini?', [
@@ -115,11 +141,9 @@ export default function Guru({ navigation }: any) {
 };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#EEEEF3' }}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 100 }}
-      >
+     
         <View style={{ flex: 1, backgroundColor: '#EEEEF3' }}>
+          
 
           {/* 🔵 DROPDOWN / MENU */}
           {showDropdown && (
@@ -130,10 +154,10 @@ export default function Guru({ navigation }: any) {
             >
               <View style={styles.dropdown}>
                 <TouchableOpacity
-                  style={styles.dropdownItem}
-                  onPress={handleLogout}
+
+                 
                 >
-                  <Text style={styles.dropdownText}>Logout</Text>
+                 
                 </TouchableOpacity>
               </View>
             </TouchableOpacity>
@@ -141,10 +165,10 @@ export default function Guru({ navigation }: any) {
 
           {/* 🔵 HEADER BARU */}
           <TouchableOpacity
-            onPress={() => setShowDropdown(!showDropdown)}
+           
             style={styles.ellips}
           >
-            <Settings color="#fff" />
+            <Bell color="#fff" />
           </TouchableOpacity>
 
           <View style={styles.headerWrapper}>
@@ -179,27 +203,38 @@ export default function Guru({ navigation }: any) {
             </View>
           </View>
 
-          {/* 🔵 BOX STATUS */}
+          {/* 🔵search BOX */}
           <View style={styles.statsContainer}>
-            <View style={styles.statBox}>
-              <Text style={styles.statNumber}>0</Text>
-              <Text style={styles.statLabel}>Selesai</Text>
-            </View>
+            <View style={styles.searchBox}>
+  <Search
+    size={20}
+    color="#888"
+    style={styles.searchlogo}
+    
+  />
 
-            <View style={styles.statBox}>
-              <Text style={styles.statNumber}>0</Text>
-              <Text style={styles.statLabel}>Mengerjakan</Text>
-            </View>
+  <TextInput
+    placeholder="Cari kelas mu..."
+    placeholderTextColor="#888"
+    style={styles.searchInput}
+    value={searchText}
+  onChangeText={setSearchText}
+  />
+</View>
+            
+             </View>
 
-            <View style={styles.statBox}>
-              <Text style={styles.statNumber}>0</Text>
-              <Text style={styles.statLabel}>Belum Mulai</Text>
-            </View>
-          </View>
+           
 
+ <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingBottom: 100 }}
+      >
           {/* SECTION JIKA BELUM ADA KELAS */}
           {kelas.length === 0 && (
             <>
+
+            
               <View style={styles.boxbuatsoal}>
                 <View style={styles.icon}>
                   <Users size={32} color="#1D1A9B" strokeWidth={2.5} />
@@ -316,7 +351,13 @@ export default function Guru({ navigation }: any) {
             <>
               <Text style={[styles.anjay, { marginTop: 20 }]}>Kelas</Text>
 
-              {kelas.map((item, index) => (
+              {filteredKelas.length === 0 && (
+  <Text style={styles.emptySearchText}>
+    Kelas tidak ditemukan
+  </Text>
+)}
+
+             {filteredKelas.map((item, index) => (
                 <View key={index} style={styles.classCard}>
                   <Image
                     source={require("./123.png")}
@@ -347,11 +388,13 @@ export default function Guru({ navigation }: any) {
               ))}
             </>
           )}
-        </View>
+        
       </ScrollView>
 
       <View style={styles.footerFixed}>
         <Footerguru activeTab="home" />
+      </View>
+
       </View>
     </SafeAreaView>
   );
@@ -371,6 +414,7 @@ numberImage: {
   borderBottomLeftRadius: 40,
   borderBottomRightRadius: 40,
   overflow: 'hidden',
+   backgroundColor: '#1D1A9B',
 },
 
   classCard: {
@@ -437,17 +481,7 @@ numberImage: {
     shadowRadius: 5,
   },
 
-  dropdownItem: {
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    marginLeft: 15,
-  },
-
-  dropdownText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: 'red',
-  },
+  
 
   ellips: {
     position: 'absolute',
@@ -688,35 +722,58 @@ numberImage: {
     fontWeight: '500',
   },
 
-  statsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 25,
-    marginTop: -45,
-  },
+ statsContainer: {
+  backgroundColor: '#fff',
+  marginHorizontal: 16,
+  marginTop: -52,
+  borderRadius: 22,
 
-  statBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 15,
-    width: '31%',
-    paddingVertical: 15,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 5,
-  },
+  paddingHorizontal: 18,
+  paddingVertical: 14,
 
-  statNumber: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#000',
+  shadowColor: '#000',
+  shadowOffset: {
+    width: 0,
+    height: 2,
   },
+  shadowOpacity: 0.05,
+  shadowRadius: 8,
 
-  statLabel: {
-    marginTop: 4,
-    fontSize: 15,
-    color: '#000',
-  },
+  elevation: 3,
+  zIndex: 10,
+},
+
+searchBox: {
+  flexDirection: 'row',
+  alignItems: 'center',
+
+  backgroundColor: '#F7F8FC',
+
+  height: 50,
+  borderRadius: 16,
+
+  paddingHorizontal: 14,
+
+  borderWidth: 1,
+  borderColor: '#ECEFFF',
+},
+
+searchlogo: {
+  marginRight: 8,
+},
+
+searchInput: {
+  flex: 1,
+  fontSize: 15,
+  color: '#000',
+  paddingVertical: 0,
+},
+
+ emptySearchText: {
+  textAlign: 'center',
+  color: '#777',
+  marginTop: 30,
+  fontSize: 15,
+  fontWeight: '500',
+},
 });
