@@ -69,7 +69,7 @@ export default function Formbuatsoal({ navigation, route }: any) {
       judul,
       tanggal,
       waktu,
-      durasi,
+     durasi: parseInt(durasi),
     });
   };
   return (
