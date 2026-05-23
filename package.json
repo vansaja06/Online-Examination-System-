@@ -28,8 +28,8 @@
     "react-native-immersive-mode": "^2.0.2",
     "react-native-orientation-locker": "^1.7.0",
     "react-native-qrcode-svg": "^6.3.21",
-    "react-native-safe-area-context": "^5.7.0",
-    "react-native-screens": "^4.24.0",
+    "react-native-safe-area-context": "^5.8.0",
+    "react-native-screens": "^4.25.2",
     "react-native-svg": "^15.15.5",
     "react-native-video": "^6.19.1",
     "react-native-webview": "^13.16.1"

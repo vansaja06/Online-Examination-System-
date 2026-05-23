@@ -23,6 +23,7 @@ router.post('/create', async (req, res) => {
       selesai: 0,
       dikerjakan: 0,
       belum: 0,
+      ditutup: false,
     });
 
     res.status(201).json({
@@ -32,7 +33,6 @@ router.post('/create', async (req, res) => {
     });
   } catch (err) {
     console.log(err);
-
     res.status(500).json({
       success: false,
       message: err.message,
@@ -52,7 +52,74 @@ router.get('/kelas/:kelasId', async (req, res) => {
     res.status(200).json(exams);
   } catch (err) {
     console.log(err);
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+});
 
+// ========================
+// TUTUP UJIAN
+// ========================
+router.put('/close/:id', async (req, res) => {
+  try {
+    const exam = await Exam.findByIdAndUpdate(
+      req.params.id,
+      { ditutup: true },
+      { new: true },
+    );
+
+    if (!exam) {
+      return res.status(404).json({
+        success: false,
+        message: 'Ujian tidak ditemukan',
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Ujian berhasil ditutup',
+      exam,
+    });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+});
+
+// ========================
+// DELETE UJIAN
+// ========================
+router.delete('/delete/:id', async (req, res) => {
+  try {
+    const exam = await Exam.findById(req.params.id);
+
+    if (!exam) {
+      return res.status(404).json({
+        success: false,
+        message: 'Ujian tidak ditemukan',
+      });
+    }
+
+    if (!exam.ditutup) {
+      return res.status(400).json({
+        success: false,
+        message: 'Ujian harus ditutup dulu sebelum dihapus',
+      });
+    }
+
+    await Exam.findByIdAndDelete(req.params.id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Ujian berhasil dihapus',
+    });
+  } catch (err) {
+    console.log(err);
     res.status(500).json({
       success: false,
       message: err.message,

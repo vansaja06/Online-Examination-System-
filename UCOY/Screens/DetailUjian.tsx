@@ -25,18 +25,78 @@ export default function DetailUjian({ route, navigation }: any) {
   const tertinggi = 0;
   const terendah = 0;
 
-  const handleTutupUjian = () => {
-    Alert.alert('Tutup Ujian', 'Apakah kamu yakin ingin menutup ujian ini?', [
-      { text: 'Batal', style: 'cancel' },
-      {
-        text: 'Tutup',
-        style: 'destructive',
-        onPress: () => {
+  const [currentUjian, setCurrentUjian] = React.useState(ujian);
+
+const handleTutupUjian = () => {
+  if (currentUjian?.ditutup) {
+    Alert.alert('Info', 'Ujian ini sudah ditutup');
+    return;
+  }
+
+  Alert.alert('Tutup Ujian', 'Setelah ditutup, siswa tidak bisa mengerjakan ujian ini.', [
+    { text: 'Batal', style: 'cancel' },
+    {
+      text: 'Tutup',
+      style: 'destructive',
+      onPress: async () => {
+        try {
+          const response = await fetch(
+           `http://10.0.2.2:5000/api/exam/close/${currentUjian._id}`,
+            { method: 'PUT' },
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Gagal menutup ujian');
+          }
+
+          setCurrentUjian(data.exam);
           Alert.alert('Berhasil', 'Ujian telah ditutup');
-        },
+        } catch (error: any) {
+          Alert.alert('Error', error.message);
+        }
       },
-    ]);
-  };
+    },
+  ]);
+};
+
+const handleHapusSoal = () => {
+  if (!currentUjian?.ditutup) {
+    Alert.alert(
+      'Ujian masih aktif',
+      'Kamu wajib menutup ujian dulu sebelum menghapus soal.',
+    );
+    return;
+  }
+
+  Alert.alert('Hapus Soal', 'Yakin ingin menghapus ujian ini?', [
+    { text: 'Batal', style: 'cancel' },
+    {
+      text: 'Hapus',
+      style: 'destructive',
+      onPress: async () => {
+        try {
+          const response = await fetch(
+            `http://10.0.2.2:5000/api/exam/delete/${currentUjian._id}`,
+            { method: 'DELETE' },
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Gagal menghapus ujian');
+          }
+
+          Alert.alert('Berhasil', 'Ujian berhasil dihapus');
+          navigation.goBack();
+        } catch (error: any) {
+          Alert.alert('Error', error.message);
+        }
+      },
+    },
+  ]);
+};
 
   const handleEditSoal = () => {
     navigation.navigate('Formbuatsoal', {
@@ -141,21 +201,36 @@ export default function DetailUjian({ route, navigation }: any) {
 
       {/* Bottom Buttons */}
       <View style={styles.bottomContainer}>
-        <TouchableOpacity
-          style={styles.closeButton}
-          onPress={handleTutupUjian}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.closeButtonText}>Tutup Ujian</Text>
-        </TouchableOpacity>
+       <TouchableOpacity
+  style={[
+    styles.closeButton,
+    currentUjian?.ditutup && { backgroundColor: '#E5E7EB' },
+  ]}
+  onPress={handleTutupUjian}
+  activeOpacity={0.8}
+>
+  <Text
+    style={[
+      styles.closeButtonText,
+      currentUjian?.ditutup && { color: '#6B7280' },
+    ]}
+  >
+    {currentUjian?.ditutup ? 'Sudah Ditutup' : 'Tutup Ujian'}
+  </Text>
+</TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.editButton}
-          onPress={handleEditSoal}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.editButtonText}>Edit Soal</Text>
-        </TouchableOpacity>
+<TouchableOpacity
+  style={[
+    styles.editButton,
+    !currentUjian?.ditutup && { backgroundColor: '#A5A7F0' },
+  ]}
+  onPress={handleHapusSoal}
+  activeOpacity={0.8}
+>
+  <Text style={styles.editButtonText}>Hapus Soal</Text>
+</TouchableOpacity>
+
+        
       </View>
     </SafeAreaView>
   );

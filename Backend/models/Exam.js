@@ -55,6 +55,11 @@ const examSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+
+    ditutup: {
+  type: Boolean,
+  default: false,
+},
   },
   { timestamps: true },
 );

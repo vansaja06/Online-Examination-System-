@@ -148,7 +148,7 @@ export default function Profileguru({ navigation }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFF',
+    backgroundColor: '#EEEEF3',
   },
 
   header: {

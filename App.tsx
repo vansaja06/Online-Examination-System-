@@ -18,6 +18,7 @@ import EditProfileGuru from './UCOY/Screens/EditProfileGuru';
 import EditProfileSiswa from './UCOY/Screens/EditProfileSiswa';
 import DetailUjian from './UCOY/Screens/DetailUjian';
 import ScanQR from './UCOY/Screens/ScanQR';
+import ImmersiveMode from 'react-native-immersive-mode';
 
 // ================= TYPES =================
 export type RootStackParamList = {
@@ -36,6 +37,7 @@ export type RootStackParamList = {
   DetailKelasGuru: {
     kelas: any;
     ujianBaru?: any;
+    refresh?: number;
   };
 
   BuatSoalDetail: {
@@ -74,6 +76,11 @@ const linking = {
 
 // ================= APP =================
 export default function App() {
+  useEffect(() => {
+    ImmersiveMode.fullLayout(true);
+    ImmersiveMode.setBarMode('FullSticky');
+  }, []);
+
   return (
     <NavigationContainer linking={linking}>
       <Stack.Navigator
@@ -83,10 +90,34 @@ export default function App() {
         <Stack.Screen name="Splash" component={SplashScreen} />
         <Stack.Screen name="Onboarding" component={Onboarding} />
         <Stack.Screen name="ChooseRole" component={ChooseRole} />
-        <Stack.Screen name="Guru" component={Guru} />
-        <Stack.Screen name="Siswa" component={Siswa} />
-        <Stack.Screen name="Profileguru" component={Profileguru} />
-        <Stack.Screen name="Profilesiswa" component={Profilesiswa} />
+        <Stack.Screen
+          name="Guru"
+          component={Guru}
+          options={{
+            animation: 'none',
+          }}
+        />
+        <Stack.Screen
+          name="Siswa"
+          component={Siswa}
+          options={{
+            animation: 'none',
+          }}
+        />
+        <Stack.Screen
+          name="Profileguru"
+          component={Profileguru}
+          options={{
+            animation: 'none',
+          }}
+        />
+        <Stack.Screen
+          name="Profilesiswa"
+          component={Profilesiswa}
+          options={{
+            animation: 'none',
+          }}
+        />
         <Stack.Screen name="formbuatkelas" component={formbuatkelas} />
         <Stack.Screen name="DetailKelasGuru" component={DetailKelasGuru} />
         <Stack.Screen name="KelasSiswa" component={KelasSiswa} />

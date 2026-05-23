@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState,useRef } from 'react';
 import {
   View,
   Text,
@@ -74,6 +74,7 @@ const formatTanggalIndonesia = (date: Date) => {
 };
 
 export default function EditProfileSiswa({ navigation }: any) {
+  const [isDraggingSheet, setIsDraggingSheet] = useState(false);
   const [user, setUser] = useState<any>(null);
 
   const [nama, setNama] = useState('');
@@ -187,33 +188,62 @@ export default function EditProfileSiswa({ navigation }: any) {
   };
 
   // DRAG
-  const panResponder = PanResponder.create({
-    onMoveShouldSetPanResponder: () => true,
+ const MIN_POSITION = 0;
+const MAX_POSITION = INITIAL_POSITION;
+
+const currentYRef = useRef(INITIAL_POSITION);
+
+const panResponder = useRef(
+  PanResponder.create({
+    onStartShouldSetPanResponder: () => false,
+
+    onMoveShouldSetPanResponder: (_, gesture) => {
+      return (
+        Math.abs(gesture.dy) > 20 &&
+        Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.5
+      );
+    },
+
+    onPanResponderGrant: () => {
+      setIsDraggingSheet(true);
+      translateY.stopAnimation(value => {
+        currentYRef.current = value;
+      });
+    },
 
     onPanResponderMove: (_, gesture) => {
-      let newY = INITIAL_POSITION + gesture.dy;
+      let newY = currentYRef.current + gesture.dy;
 
-      if (newY < 0) newY = 0;
-
-      if (newY > INITIAL_POSITION) newY = INITIAL_POSITION;
+      if (newY < MIN_POSITION) newY = MIN_POSITION;
+      if (newY > MAX_POSITION) newY = MAX_POSITION;
 
       translateY.setValue(newY);
     },
 
     onPanResponderRelease: (_, gesture) => {
-      if (gesture.dy < -100) {
-        Animated.spring(translateY, {
-          toValue: 0,
-          useNativeDriver: true,
-        }).start();
+      let finalPosition = currentYRef.current + gesture.dy;
+
+      if (gesture.vy < -0.35 || finalPosition < INITIAL_POSITION / 2) {
+        finalPosition = MIN_POSITION;
       } else {
-        Animated.spring(translateY, {
-          toValue: INITIAL_POSITION,
-          useNativeDriver: true,
-        }).start();
+        finalPosition = MAX_POSITION;
       }
+
+      Animated.timing(translateY, {
+        toValue: finalPosition,
+        duration: 260,
+        useNativeDriver: true,
+      }).start(() => {
+        currentYRef.current = finalPosition;
+        setIsDraggingSheet(false);
+      });
     },
-  });
+
+    onPanResponderTerminate: () => {
+      setIsDraggingSheet(false);
+    },
+  }),
+).current;
 
   if (!user) {
     return (
@@ -258,18 +288,25 @@ export default function EditProfileSiswa({ navigation }: any) {
       </View>
 
       {/* FORM */}
-      <Animated.View
-        style={[
-          styles.formContainer,
-          {
-            transform: [{ translateY }],
-            height: screenHeight,
-          },
-        ]}
-        {...panResponder.panHandlers}
-      >
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={styles.dragIndicator} />
+     <Animated.View
+  style={[
+    styles.formContainer,
+    {
+      transform: [{ translateY }],
+      height: screenHeight,
+    },
+  ]}
+  {...panResponder.panHandlers}
+>
+        <ScrollView showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+nestedScrollEnabled={true}
+contentContainerStyle={styles.scrollContent}
+scrollEnabled={!isDraggingSheet}
+        >
+         <View {...panResponder.panHandlers}>
+  <View style={styles.dragIndicator} />
+</View>
 
           {/* NAMA */}
           <Text style={styles.label}>Nama Lengkap</Text>
@@ -348,11 +385,13 @@ export default function EditProfileSiswa({ navigation }: any) {
               <Text style={styles.label}>Gender</Text>
 
               <View style={styles.pickerContainer}>
-                <Picker
-                  selectedValue={gender}
-                  onValueChange={itemValue => setGender(itemValue)}
-                >
-                  <Picker.Item label="Laki-Laki" value="Laki-Laki" />
+               <Picker
+  selectedValue={gender}
+  onValueChange={itemValue => setGender(itemValue)}
+  style={styles.picker}
+  dropdownIconColor="#2417B8"
+>
+                  <Picker.Item label="Laki-Laki" value="Laki-Laki"  />
 
                   <Picker.Item label="Perempuan" value="Perempuan" />
                 </Picker>
@@ -381,10 +420,13 @@ export default function EditProfileSiswa({ navigation }: any) {
               <Text style={styles.label}>Kelas</Text>
 
               <View style={styles.pickerContainer}>
-                <Picker
-                  selectedValue={kelas}
-                  onValueChange={itemValue => setKelas(itemValue)}
-                >
+              <Picker
+  selectedValue={kelas}
+  onValueChange={itemValue => setKelas(itemValue)}
+  style={styles.picker}
+  dropdownIconColor="#2417B8"
+  mode="dropdown"
+>
                   <Picker.Item label="Pilih Kelas" value="" />
 
                   <Picker.Item label="10 SMK" value="10 SMK" />
@@ -400,10 +442,13 @@ export default function EditProfileSiswa({ navigation }: any) {
               <Text style={styles.label}>Jurusan</Text>
 
               <View style={styles.pickerContainer}>
-                <Picker
-                  selectedValue={jurusan}
-                  onValueChange={itemValue => setJurusan(itemValue)}
-                >
+               <Picker
+  selectedValue={jurusan}
+  onValueChange={itemValue => setJurusan(itemValue)}
+  style={styles.picker}
+  dropdownIconColor="#2417B8"
+  mode="dropdown"
+>
                   <Picker.Item label="Pilih Jurusan" value="" />
 
                   <Picker.Item label="PPLG" value="PPLG" />
@@ -550,14 +595,14 @@ const styles = StyleSheet.create({
   },
 
   pickerContainer: {
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#DDD',
-    height: 50,
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
+  backgroundColor: '#FFF',
+  borderRadius: 12,
+  borderWidth: 1,
+  borderColor: '#DDD',
+  height: 50,
+  justifyContent: 'center',
+  overflow: 'hidden',
+},
 
   avatarTitle: {
     fontSize: 18,
@@ -600,4 +645,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
   },
+
+  scrollContent: {
+  paddingBottom: 120,
+},
+
+picker: {
+  color: '#111',
+  height: 50,
+  width: '100%',
+},
 });

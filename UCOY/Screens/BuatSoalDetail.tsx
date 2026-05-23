@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Alert,
   TextInput,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../App';
 import { Image, Check } from 'lucide-react-native';
@@ -207,17 +208,19 @@ export default function BuatSoalDetail({ route, navigation }: Props) {
 
                   console.log(dataUjian);
 
-                  await axios.post(
-                    'http://localhost:5000/api/exam/create',
+                  const response = await axios.post(
+                    'http://10.0.2.2:5000/api/exam/create',
                     dataUjian,
                   );
 
                   Alert.alert('Berhasil', 'Ujian berhasil dipublikasikan', [
                     {
                       text: 'OK',
-
                       onPress: () => {
-                        navigation.replace('DetailKelasGuru', { kelas });
+                        navigation.replace('DetailKelasGuru', {
+                          kelas,
+                          refresh: Date.now(),
+                        });
                       },
                     },
                   ]);

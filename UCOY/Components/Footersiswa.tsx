@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 import {
   View,
   Text,
@@ -6,105 +6,85 @@ import {
   StyleSheet,
   Dimensions,
   Platform,
-} from "react-native";
-import Svg, { Path } from "react-native-svg";
-import {
-  House,
-  UserRound,
-  BookOpen,
-} from "lucide-react-native";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../../App";
+} from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { House, UserRound, BookOpen } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../App';
 
+const { width } = Dimensions.get('window');
 
-const { width } = Dimensions.get("window");
-
-const CENTER_BUTTON_SIZE = 68;
-const TAB_BAR_HEIGHT = 88;
-const GAP = 14;
+const CENTER_BUTTON_SIZE = 72;
+const TAB_BAR_HEIGHT = 80;
+const GAP = 8;
+const CURVE_DEPTH = 40;
 
 const COLORS = {
-  primary: "#2B22B6",
-  background: "#FFFFFF",
-  textActive: "#2B22B6",
-  textInactive: "#A8B0C5",
+  primary: '#1A1CAD',
+  background: '#FFFFFF',
+  textActive: '#1A1CAD',
+  textInactive: '#9CB1CD',
 };
 
-const R = CENTER_BUTTON_SIZE / 1.5;
-const CX = width / 2;
-const X1 = CX - R - GAP;
-const X2 = CX + R + GAP;
-const CURVE_DEPTH = 50;
-const H = TAB_BAR_HEIGHT;
-
-const getPath = () => `
-  M 0 0
-  L ${X1} 0
-  C ${X1 + 10} 0, ${X1 + 10} ${CURVE_DEPTH}, ${CX} ${CURVE_DEPTH}
-  C ${X2 - 10} ${CURVE_DEPTH}, ${X2 - 10} 0, ${X2} 0
-  L ${width} 0
-  L ${width} ${H}
-  L 0 ${H}
-  Z
-`;
-
 interface Props {
-  activeTab: "home" | "profile";
+  activeTab: 'home' | 'profile';
 }
 
-export default function Footersiswa({
-  activeTab,
-}: Props) {
+const getPath = () => {
+  const center = width / 2;
+  const radius = CENTER_BUTTON_SIZE / 2 + GAP;
+
+  return `
+    M0 0
+    H${center - radius}
+    C${center - radius + 8} 0 ${
+    center - radius + 12
+  } ${CURVE_DEPTH} ${center} ${CURVE_DEPTH}
+    C${center + radius - 12} ${CURVE_DEPTH} ${center + radius - 8} 0 ${
+    center + radius
+  } 0
+    H${width}
+    V${TAB_BAR_HEIGHT}
+    H0
+    Z
+  `;
+};
+
+export default function Footersiswa({ activeTab }: Props) {
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<RootStackParamList>
-    >();
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <View style={styles.footerWrapper}>
-      {/* SVG BACKGROUND */}
-
       <Svg
         width={width}
         height={TAB_BAR_HEIGHT}
         viewBox={`0 0 ${width} ${TAB_BAR_HEIGHT}`}
         style={styles.svg}
       >
-        <Path
-          d={getPath()}
-          fill={COLORS.background}
-        />
+        <Path d={getPath()} fill={COLORS.background} />
       </Svg>
 
-      {/* TAB */}
-
       <View style={styles.tabContainer}>
-        {/* HOME */}
-
         <TouchableOpacity
           style={styles.tabLeft}
           activeOpacity={0.8}
-          onPress={() =>
-            navigation.navigate("Siswa")
-          }
+          onPress={() => navigation.navigate('Siswa')}
         >
           <House
             size={25}
             strokeWidth={2.3}
             color={
-              activeTab === "home"
-                ? COLORS.textActive
-                : COLORS.textInactive
+              activeTab === 'home' ? COLORS.textActive : COLORS.textInactive
             }
           />
-
           <Text
             style={[
               styles.text,
               {
                 color:
-                  activeTab === "home"
+                  activeTab === 'home'
                     ? COLORS.textActive
                     : COLORS.textInactive,
               },
@@ -114,35 +94,26 @@ export default function Footersiswa({
           </Text>
         </TouchableOpacity>
 
-        {/* SPACER */}
-
         <View style={styles.centerSpacer} />
-
-        {/* PROFILE */}
 
         <TouchableOpacity
           style={styles.tabRight}
           activeOpacity={0.8}
-          onPress={() =>
-            navigation.navigate("Profilesiswa")
-          }
+          onPress={() => navigation.navigate('Profilesiswa')}
         >
           <UserRound
             size={25}
             strokeWidth={2.3}
             color={
-              activeTab === "profile"
-                ? COLORS.textActive
-                : COLORS.textInactive
+              activeTab === 'profile' ? COLORS.textActive : COLORS.textInactive
             }
           />
-
           <Text
             style={[
               styles.text,
               {
                 color:
-                  activeTab === "profile"
+                  activeTab === 'profile'
                     ? COLORS.textActive
                     : COLORS.textInactive,
               },
@@ -153,17 +124,8 @@ export default function Footersiswa({
         </TouchableOpacity>
       </View>
 
-      {/* FLOAT BUTTON */}
-
-      <TouchableOpacity
-        activeOpacity={0.9}
-        style={styles.fabButton}
-      >
-        <BookOpen
-          size={30}
-          strokeWidth={2.4}
-          color="#FFFFFF"
-        />
+      <TouchableOpacity activeOpacity={0.9} style={styles.fabButton}>
+        <BookOpen size={30} strokeWidth={2.4} color="#FFFFFF" />
       </TouchableOpacity>
     </View>
   );
@@ -171,88 +133,84 @@ export default function Footersiswa({
 
 const styles = StyleSheet.create({
   footerWrapper: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 0,
-    width: "100%",
+    width: '100%',
     height: TAB_BAR_HEIGHT,
+    zIndex: 10,
+    elevation: 24,
   },
 
   svg: {
-    position: "absolute",
+    position: 'absolute',
     bottom: 0,
-    zIndex: 1,
+    left: 0,
+    ...Platform.select({
+      android: {
+        elevation: 10,
+      },
+      ios: {
+        shadowColor: '#000',
+        shadowOpacity: 0.12,
+        shadowOffset: { width: 0, height: -4 },
+        shadowRadius: 10,
+      },
+    }),
   },
 
   tabContainer: {
-    flexDirection: "row",
+    flexDirection: 'row',
     height: TAB_BAR_HEIGHT,
-    paddingTop: 6,
-    justifyContent: "space-between",
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
     zIndex: 2,
   },
 
   tabLeft: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingLeft: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 6,
   },
 
   tabRight: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingRight: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 6,
   },
 
   centerSpacer: {
-    width:
-      CENTER_BUTTON_SIZE +
-      GAP * 2 +
-      28,
+    width: CENTER_BUTTON_SIZE + GAP * 2 + 16,
   },
 
   text: {
-    fontSize: 11,
+    fontSize: 14,
     marginTop: 4,
-    fontWeight: "600",
-    letterSpacing: 0.1,
+    fontWeight: '500',
   },
 
   fabButton: {
-    position: "absolute",
-    top: -CURVE_DEPTH + 11,
-    left:
-      width / 2 -
-      CENTER_BUTTON_SIZE / 2,
-
+    position: 'absolute',
+    top: -CURVE_DEPTH,
+    left: width / 2 - CENTER_BUTTON_SIZE / 2,
     width: CENTER_BUTTON_SIZE,
     height: CENTER_BUTTON_SIZE,
-    borderRadius:
-      CENTER_BUTTON_SIZE / 2,
-
+    borderRadius: CENTER_BUTTON_SIZE / 2,
     backgroundColor: COLORS.primary,
-
-    alignItems: "center",
-    justifyContent: "center",
-
-    borderColor: "#FFFFFF",
-    borderWidth: 4,
-
+    alignItems: 'center',
+    justifyContent: 'center',
     zIndex: 3,
 
     ...Platform.select({
       android: {
         elevation: 12,
       },
-
       ios: {
-        shadowColor: "#000",
+        shadowColor: '#000',
         shadowOpacity: 0.18,
-        shadowOffset: {
-          width: 0,
-          height: 4,
-        },
+        shadowOffset: { width: 0, height: 4 },
         shadowRadius: 6,
       },
     }),

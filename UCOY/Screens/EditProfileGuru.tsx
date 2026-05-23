@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -41,6 +41,11 @@ export default function EditProfileGuru({ navigation }: any) {
   const INITIAL_POSITION = 250;
 
   const [translateY] = useState(new Animated.Value(INITIAL_POSITION));
+  const MIN_POSITION = 0;
+const MAX_POSITION = INITIAL_POSITION;
+
+const currentYRef = useRef(INITIAL_POSITION);
+const [isDraggingSheet, setIsDraggingSheet] = useState(false);
 
   // 🔥 LOAD DATA
   useEffect(() => {
@@ -114,30 +119,58 @@ export default function EditProfileGuru({ navigation }: any) {
   };
 
   // 🔥 PAN
-  const panResponder = PanResponder.create({
-    onMoveShouldSetPanResponder: () => true,
-    onPanResponderMove: (_, gesture) => {
-      let newY = INITIAL_POSITION + gesture.dy;
+ const panResponder = useRef(
+  PanResponder.create({
+    onStartShouldSetPanResponder: () => false,
 
-      if (newY < 0) newY = 0;
-      if (newY > INITIAL_POSITION) newY = INITIAL_POSITION;
+    onMoveShouldSetPanResponder: (_, gesture) => {
+      return (
+        Math.abs(gesture.dy) > 24 &&
+        Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.5
+      );
+    },
+
+    onPanResponderGrant: () => {
+      setIsDraggingSheet(true);
+
+      translateY.stopAnimation(value => {
+        currentYRef.current = value;
+      });
+    },
+
+    onPanResponderMove: (_, gesture) => {
+      let newY = currentYRef.current + gesture.dy;
+
+      if (newY < MIN_POSITION) newY = MIN_POSITION;
+      if (newY > MAX_POSITION) newY = MAX_POSITION;
 
       translateY.setValue(newY);
     },
+
     onPanResponderRelease: (_, gesture) => {
-      if (gesture.dy < -100) {
-        Animated.spring(translateY, {
-          toValue: 0,
-          useNativeDriver: true,
-        }).start();
+      let finalPosition = currentYRef.current + gesture.dy;
+
+      if (gesture.vy < -0.35 || finalPosition < INITIAL_POSITION / 2) {
+        finalPosition = MIN_POSITION;
       } else {
-        Animated.spring(translateY, {
-          toValue: INITIAL_POSITION,
-          useNativeDriver: true,
-        }).start();
+        finalPosition = MAX_POSITION;
       }
+
+      Animated.timing(translateY, {
+        toValue: finalPosition,
+        duration: 260,
+        useNativeDriver: true,
+      }).start(() => {
+        currentYRef.current = finalPosition;
+        setIsDraggingSheet(false);
+      });
     },
-  });
+
+    onPanResponderTerminate: () => {
+      setIsDraggingSheet(false);
+    },
+  }),
+).current;
 
   const onChangeDate = (event: any, selectedDate: any) => {
     setShowPicker(false);
@@ -203,7 +236,13 @@ export default function EditProfileGuru({ navigation }: any) {
         ]}
         {...panResponder.panHandlers}
       >
-        <ScrollView showsVerticalScrollIndicator={false}>
+       <ScrollView
+  scrollEnabled={!isDraggingSheet}
+  showsVerticalScrollIndicator={false}
+  keyboardShouldPersistTaps="handled"
+  nestedScrollEnabled={true}
+  contentContainerStyle={styles.scrollContent}
+>
           <View style={styles.dragIndicator} />
 
           {/* NAMA */}
@@ -233,7 +272,12 @@ export default function EditProfileGuru({ navigation }: any) {
             <View style={styles.half}>
               <Text style={styles.label}>Gender</Text>
               <View style={styles.pickerContainer}>
-                <Picker selectedValue={gender} onValueChange={setGender}>
+               <Picker
+  selectedValue={gender}
+  onValueChange={setGender}
+  style={styles.picker}
+  dropdownIconColor="#2417B8"
+>
                   <Picker.Item label="Laki-Laki" value="Laki-Laki" />
                   <Picker.Item label="Perempuan" value="Perempuan" />
                 </Picker>
@@ -427,14 +471,14 @@ const styles = StyleSheet.create({
   half: { width: '48%' },
 
   pickerContainer: {
-    backgroundColor: '#FFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#DDD',
-    height: 50,
-    justifyContent: 'center',
-  },
-
+  backgroundColor: '#FFF',
+  borderRadius: 12,
+  borderWidth: 1,
+  borderColor: '#DDD',
+  height: 50,
+  justifyContent: 'center',
+  overflow: 'hidden',
+},
   phoneRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -494,4 +538,15 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
   },
+
+  scrollContent: {
+  paddingBottom: 120,
+},
+
+picker: {
+  color: '#111',
+  backgroundColor: '#FFF',
+  height: 50,
+  width: '100%',
+},
 });

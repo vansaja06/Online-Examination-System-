@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React from 'react';
 import {
   View,
   Text,
@@ -6,135 +6,92 @@ import {
   StyleSheet,
   Dimensions,
   Platform,
-  Animated,
-} from "react-native";
-import Svg, { Path } from "react-native-svg";
-import { House, UserRound, Plus } from "lucide-react-native";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../../App";
+} from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { House, UserRound, Plus } from 'lucide-react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../../App';
 
-const { width } = Dimensions.get("window");
+const { width } = Dimensions.get('window');
 
-/* ===== FIXED SIZE (MATCHED TO YOUR IMAGE) ===== */
-const CENTER_BUTTON_SIZE = 72;
-const TAB_BAR_HEIGHT = 80;
-const GAP = 8;
-const CURVE_DEPTH = 40;
-const TAB_BAR_BORDER_RADIUS = 24;
-/* ============================================= */
+const CENTER_BUTTON_SIZE = 58;
+const TAB_BAR_HEIGHT = 70;
+const CUTOUT_RADIUS = 42;
+const CUTOUT_DEPTH = 38;
 
 const COLORS = {
-  primary: "#1A1CAD", // dark blue exactly like your image
-  subBackground: "#ffffff",
-  textActive: "#1A1CAD",
-  textInactive: "#9CB1CD",
+  primary: '#2417B8',
+  background: '#FFFFFF',
+  inactive: '#9CB1CD',
 };
 
-// Curve math for perfect semi-circle notch
-const FAB_RADIUS = CENTER_BUTTON_SIZE / 2;
-const CX = width / 2; // center X of screen
-const LEFT_NOTCH_X = CX - FAB_RADIUS - GAP; // start of the notch
-const RIGHT_NOTCH_X = CX + FAB_RADIUS + GAP; // end of the notch
-const H = TAB_BAR_HEIGHT;
-
-
-/* ===== ✅ FIXED: NO COMMENTS INSIDE SVG PATH! ===== */
-const getPath = () => `
-  M ${TAB_BAR_BORDER_RADIUS} 0
-  L ${LEFT_NOTCH_X - 8} 0
-
-  C ${LEFT_NOTCH_X + 8} 0, ${LEFT_NOTCH_X} ${CURVE_DEPTH}, ${CX} ${CURVE_DEPTH}
-
-  C ${RIGHT_NOTCH_X} ${CURVE_DEPTH}, ${RIGHT_NOTCH_X - 8} 0, ${RIGHT_NOTCH_X + 8} 0
-
-  L ${width - TAB_BAR_BORDER_RADIUS} 0
-
-  Q ${width} 0 ${width} ${TAB_BAR_BORDER_RADIUS}
-  L ${width} ${H}
-  L 0 ${H}
-  L 0 ${TAB_BAR_BORDER_RADIUS}
-
-  Q 0 0 ${TAB_BAR_BORDER_RADIUS} 0
-  Z
-`;
-
 interface Props {
-  activeTab: "home" | "profile";
+  activeTab: 'home' | 'profile';
 }
+
+const getPath = () => {
+  const center = width / 2;
+  const r = CUTOUT_RADIUS;
+  const d = CUTOUT_DEPTH;
+
+  return `
+    M0 14
+    Q0 0 14 0
+    H${center - r - 22}
+
+    C${center - r - 8} 0 ${center - r} 8 ${center - r + 4} 22
+    C${center - r + 12} ${d} ${center - 24} ${d} ${center} ${d}
+    C${center + 24} ${d} ${center + r - 12} ${d} ${center + r - 4} 22
+    C${center + r} 8 ${center + r + 8} 0 ${center + r + 22} 0
+
+    H${width - 14}
+    Q${width} 0 ${width} 14
+    V${TAB_BAR_HEIGHT}
+    H0
+    Z
+  `;
+};
 
 export default function Footerguru({ activeTab }: Props) {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  // Glow animation for FAB
-  const glowAnim = useRef(new Animated.Value(0.9)).current;
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowAnim, {
-          toValue: 1.3,
-          duration: 1100,
-          useNativeDriver: false,
-        }),
-        Animated.timing(glowAnim, {
-          toValue: 0.9,
-          duration: 1100,
-          useNativeDriver: false,
-        }),
-      ])
-    ).start();
-  }, []);
-
-  const glowStyle = {
-    shadowColor: COLORS.primary,
-    shadowOpacity: 0.45,
-    shadowRadius: glowAnim.interpolate({
-      inputRange: [0.9, 1.3],
-      outputRange: [12, 28],
-    }),
-    shadowOffset: { width: 0, height: 4 },
-  };
-
-
   return (
     <View style={styles.footerWrapper}>
-      {/* Soft shadow layer (under tab bar) */}
-      <Svg width={width} height={TAB_BAR_HEIGHT} style={styles.svgShadow}>
-        <Path d={getPath()} fill="rgba(0,0,0,0.07)" />
+      <Svg
+        width={width}
+        height={TAB_BAR_HEIGHT}
+        viewBox={`0 0 ${width} ${TAB_BAR_HEIGHT}`}
+        style={styles.svg}
+      >
+        <Path d={getPath()} fill={COLORS.background} />
       </Svg>
 
-      {/* Main tab bar background */}
-      <View style={styles.backgroundWrapper}>
-        <Svg width={width} height={TAB_BAR_HEIGHT}>
-          <Path d={getPath()} fill={COLORS.subBackground} />
-        </Svg>
-      </View>
+      <TouchableOpacity
+        activeOpacity={0.85}
+        style={styles.fabButton}
+        onPress={() => navigation.navigate('formbuatkelas')}
+      >
+        <Plus size={32} color="#FFFFFF" strokeWidth={2.5} />
+      </TouchableOpacity>
 
-
-      {/* Tab Buttons Container */}
       <View style={styles.tabContainer}>
-        {/* HOME / BERANDA TAB */}
         <TouchableOpacity
-          style={styles.tab}
-          onPress={() => navigation.navigate("Guru")}
+          style={styles.tabItem}
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate('Guru')}
         >
           <House
-            size={32}
-            color={
-              activeTab === "home"
-                ? COLORS.textActive
-                : COLORS.textInactive
-            }
+            size={22}
+            strokeWidth={2.4}
+            color={activeTab === 'home' ? COLORS.primary : COLORS.inactive}
           />
           <Text
             style={[
               styles.text,
               {
-                color:
-                  activeTab === "home"
-                    ? COLORS.textActive
-                    : COLORS.textInactive,
+                color: activeTab === 'home' ? COLORS.primary : COLORS.inactive,
               },
             ]}
           >
@@ -142,30 +99,24 @@ export default function Footerguru({ activeTab }: Props) {
           </Text>
         </TouchableOpacity>
 
-        {/* Spacer for FAB notch */}
         <View style={styles.centerSpacer} />
 
-        {/* PROFILE TAB */}
         <TouchableOpacity
-          style={styles.tab}
-          onPress={() => navigation.navigate("Profileguru")}
+          style={styles.tabItem}
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate('Profileguru')}
         >
           <UserRound
-            size={32}
-            color={
-              activeTab === "profile"
-                ? COLORS.textActive
-                : COLORS.textInactive
-            }
+            size={22}
+            strokeWidth={2.4}
+            color={activeTab === 'profile' ? COLORS.primary : COLORS.inactive}
           />
           <Text
             style={[
               styles.text,
               {
                 color:
-                  activeTab === "profile"
-                    ? COLORS.textActive
-                    : COLORS.textInactive,
+                  activeTab === 'profile' ? COLORS.primary : COLORS.inactive,
               },
             ]}
           >
@@ -173,97 +124,90 @@ export default function Footerguru({ activeTab }: Props) {
           </Text>
         </TouchableOpacity>
       </View>
-
-
-      {/* FLOATING CENTER BUTTON */}
-      <Animated.View style={[styles.fabButton, glowStyle]}>
-        <TouchableOpacity
-          onPress={() => navigation.navigate("formbuatkelas")}
-          style={styles.fabInside}
-        >
-          <Plus size={36} color="#ffffff" strokeWidth={2.8} />
-        </TouchableOpacity>
-      </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   footerWrapper: {
-    position: "absolute",
+    position: 'absolute',
+    left: 0,
+    right: 0,
     bottom: 0,
-    width: "100%",
-    height: TAB_BAR_HEIGHT,
-    zIndex: 10,
-    elevation: 24,
+    height: TAB_BAR_HEIGHT + 34,
+    alignItems: 'center',
+    zIndex: 1,
+    elevation: 99,
   },
 
-  svgShadow: {
-    position: "absolute",
-    bottom: -2,
-    opacity: 0.8,
-  },
-
-  backgroundWrapper: {
-    position: "absolute",
+  svg: {
+    position: 'absolute',
     bottom: 0,
-    overflow: "hidden",
-  },
+    left: 0,
 
-  tabContainer: {
-    flexDirection: "row",
-    height: TAB_BAR_HEIGHT,
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 16,
-  },
-
-  tab: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingTop: 8,
-  },
-
-  centerSpacer: {
-    width: CENTER_BUTTON_SIZE + (GAP * 2) + 16,
-  },
-
-  text: {
-    fontSize: 14,
-    marginTop: 4,
-    fontWeight: "500",
-  },
-
-  fabButton: {
-    position: "absolute",
-    top: -(CURVE_DEPTH), // perfectly align FAB inside the notch
-    left: width / 2 - CENTER_BUTTON_SIZE / 2,
-    width: CENTER_BUTTON_SIZE,
-    height: CENTER_BUTTON_SIZE,
-    borderRadius: 100,
-    backgroundColor: COLORS.primary,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 0,
-
-    // Platform shadow fixes
     ...Platform.select({
       android: {
-        elevation: 12,
+        elevation: 14,
       },
       ios: {
-        shadowColor: COLORS.primary,
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.5,
+        shadowColor: '#000',
+        shadowOpacity: 0.1,
+        shadowOffset: { width: 0, height: -3 },
+        shadowRadius: 12,
       },
     }),
   },
 
-  fabInside: {
-    width: "100%",
-    height: "100%",
-    justifyContent: "center",
-    alignItems: "center",
+  tabContainer: {
+    position: 'absolute',
+    bottom: 0,
+    width: width,
+    height: TAB_BAR_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    zIndex: 2,
+  },
+
+  tabItem: {
+    flex: 1,
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 10,
+  },
+
+  centerSpacer: {
+    width: CENTER_BUTTON_SIZE + 48,
+  },
+
+  fabButton: {
+    position: 'absolute',
+    top: 6,
+    width: CENTER_BUTTON_SIZE,
+    height: CENTER_BUTTON_SIZE,
+    borderRadius: CENTER_BUTTON_SIZE / 2,
+    backgroundColor: COLORS.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 5,
+
+    ...Platform.select({
+      android: {
+        elevation: 18,
+      },
+      ios: {
+        shadowColor: COLORS.primary,
+        shadowOpacity: 0.35,
+        shadowOffset: { width: 0, height: 6 },
+        shadowRadius: 10,
+      },
+    }),
+  },
+
+  text: {
+    fontSize: 13,
+    marginTop: 3,
+    fontWeight: '500',
   },
 });

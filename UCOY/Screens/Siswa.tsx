@@ -14,6 +14,7 @@ import {
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Footersiswa from '../Components/Footersiswa';
+import Orientation from 'react-native-orientation-locker';
 
 import { Bell, ScanLine, BookOpen } from 'lucide-react-native';
 
@@ -44,6 +45,22 @@ export default function Siswa({ navigation, route }: any) {
 
   const [kelasProfile, setKelasProfile] = useState('');
   const [jurusanProfile, setJurusanProfile] = useState('');
+
+  useEffect(() => {
+    const focusListener = navigation.addListener('focus', () => {
+      Orientation.lockToPortrait();
+    });
+
+    const blurListener = navigation.addListener('blur', () => {
+      Orientation.unlockAllOrientations();
+    });
+
+    return () => {
+      focusListener();
+      blurListener();
+      Orientation.unlockAllOrientations();
+    };
+  }, [navigation]);
 
   // =========================
   // LOAD KELAS

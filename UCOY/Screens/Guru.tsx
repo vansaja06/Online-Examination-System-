@@ -34,6 +34,7 @@ export default function Guru({ navigation }: any) {
   const [user, setUser] = useState<any>(null);
   const [kelas, setKelas] = useState<KelasType[]>([]);
   const [searchText, setSearchText] = useState('');
+  const [loading, setLoading] = useState(true);
 
   const filteredKelas = kelas.filter(item => {
     const keyword = searchText.toLowerCase();
@@ -60,31 +61,29 @@ export default function Guru({ navigation }: any) {
     };
   }, [navigation]);
 
-  const loadKelas = async () => {
-    try {
-      const savedUser = await AsyncStorage.getItem('user');
+ const loadKelas = async () => {
+  try {
+    setLoading(true);
 
-      console.log('USER:', savedUser);
+    const savedUser = await AsyncStorage.getItem('user');
+    const parsedUser = JSON.parse(savedUser || '{}');
 
-      const parsedUser = JSON.parse(savedUser || '{}');
+    const response = await fetch(
+      `http://localhost:5000/api/class/classes/${parsedUser._id}`,
+    );
 
-      console.log('USER ID:', parsedUser._id);
+    const data = await response.json();
 
-      const response = await fetch(
-        `http://localhost:5000/api/class/classes/${parsedUser._id}`,
-      );
+    setKelas(Array.isArray(data) ? data : []);
+  } catch (err) {
+    console.log('Gagal load kelas:', err);
+    setKelas([]);
+  } finally {
+    setLoading(false);
+  }
+};
 
-      console.log('STATUS:', response.status);
-
-      const data = await response.json();
-
-      console.log('DATA:', data);
-
-      setKelas(data);
-    } catch (err) {
-      console.log('Gagal load kelas:', err);
-    }
-  };
+  
 
   useEffect(() => {
     const loadData = async () => {
@@ -199,14 +198,14 @@ export default function Guru({ navigation }: any) {
           contentContainerStyle={{ paddingBottom: 100 }}
         >
           {/* SECTION JIKA BELUM ADA KELAS */}
-          {kelas.length === 0 && (
+          {!loading && kelas.length === 0 && (
             <>
               <View style={styles.boxbuatsoal}>
                 <View style={styles.icon}>
                   <Users size={32} color="#1D1A9B" strokeWidth={2.5} />
                 </View>
 
-                <Text style={styles.judul}>Belum Ada Kelas</Text>
+              <Text style={styles.title}>Belum ada kelas</Text>
 
                 <Text style={styles.subtitle}>
                   Buat kelas pertama untuk memulai ujian dan membuat soal.

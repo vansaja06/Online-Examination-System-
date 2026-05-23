@@ -10,13 +10,27 @@ import {
 } from 'react-native';
 
 import { ChevronLeft, Bell, User } from 'lucide-react-native';
-
+import Orientation from 'react-native-orientation-locker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Footersiswa from '../Components/Footersiswa';
 
 export default function Profilesiswa({ navigation }: any) {
-  const [user, setUser] = useState<any>(null);
+  useEffect(() => {
+    const focusListener = navigation.addListener('focus', () => {
+      Orientation.lockToPortrait();
+    });
 
+    const blurListener = navigation.addListener('blur', () => {
+      Orientation.unlockAllOrientations();
+    });
+
+    return () => {
+      focusListener();
+      blurListener();
+      Orientation.unlockAllOrientations();
+    };
+  }, [navigation]);
+  const [user, setUser] = useState<any>(null);
   useEffect(() => {
     const loadUser = async () => {
       const data = await AsyncStorage.getItem('user');
@@ -146,7 +160,7 @@ export default function Profilesiswa({ navigation }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFF',
+    backgroundColor: '#EEEEF3',
   },
 
   /* ================= HEADER ================= */

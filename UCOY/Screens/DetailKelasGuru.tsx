@@ -34,6 +34,8 @@ export default function KelolaKelas({ navigation, route }: any) {
 
   const [ujianList, setUjianList] = useState<any[]>([]);
 
+  
+
   const [activeTab, setActiveTab] = useState('ujian');
 
   const [search, setSearch] = useState('');
@@ -52,7 +54,7 @@ export default function KelolaKelas({ navigation, route }: any) {
   const loadUjian = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/exam/kelas/${kelas._id}`,
+      `http://10.0.2.2:5000/api/exam/kelas/${kelas._id}`,
       );
 
       const data = await response.json();
@@ -318,12 +320,22 @@ export default function KelolaKelas({ navigation, route }: any) {
                 >
                   {/* HEADER */}
                   <View style={styles.cardHeader}>
+
+                  
                     <Text style={styles.cardTitle}>{item.judul}</Text>
 
                     <TouchableOpacity
                       onPress={() => {
-                        Alert.alert(
-                          'Hapus Ujian',
+  if (!item.ditutup) {
+    Alert.alert(
+      'Ujian masih aktif',
+      'Ujian wajib ditutup dulu dari halaman Detail Ujian sebelum bisa dihapus.',
+    );
+    return;
+  }
+
+  Alert.alert(
+    'Hapus Ujian',
                           'Yakin ingin menghapus ujian ini?',
                           [
                             {
@@ -338,7 +350,7 @@ export default function KelolaKelas({ navigation, route }: any) {
                               onPress: async () => {
                                 try {
                                   await fetch(
-                                    `http://localhost:5000/api/exam/delete/${item._id}`,
+                                    `http://10.0.2.2:5000/api/exam/delete/${item._id}`,
                                     {
                                       method: 'DELETE',
                                     },
@@ -363,6 +375,12 @@ export default function KelolaKelas({ navigation, route }: any) {
                       </Text>
                     </TouchableOpacity>
                   </View>
+
+                  {item.ditutup && (
+  <View style={styles.closedBadge}>
+    <Text style={styles.closedBadgeText}>Ujian Ditutup</Text>
+  </View>
+)}
 
                   {/* INFO */}
                   <Text style={styles.cardSub}>
@@ -881,4 +899,19 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 10,
   },
+
+  closedBadge: {
+  alignSelf: 'flex-start',
+  backgroundColor: '#FEE2E2',
+  paddingHorizontal: 10,
+  paddingVertical: 5,
+  borderRadius: 999,
+  marginTop: 8,
+},
+
+closedBadgeText: {
+  color: '#DC2626',
+  fontSize: 11,
+  fontWeight: '700',
+},
 });
