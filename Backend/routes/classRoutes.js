@@ -46,34 +46,16 @@ router.post('/join-class', async (req, res) => {
 
     const { kode, userId, nama } = req.body;
 
-    if (!kode || !userId) {
-      return res.status(400).json({
-        message: 'Kode dan user wajib diisi',
-      });
-    }
-
     const kelas = await Class.findOne({
       kode: kode.toUpperCase(),
     });
 
     if (!kelas) {
       return res.status(404).json({
-        message: 'Kode kelas tidak ditemukan',
+        message: 'Kelas tidak ditemukan',
       });
     }
 
-    // 🔥 FIX ERROR DI SINI
-    const sudahMasuk = kelas.siswa.some(
-      s => s && (s.id?.toString() === userId || s._id?.toString() === userId),
-    );
-
-    if (sudahMasuk) {
-      return res.status(400).json({
-        message: 'Sudah join kelas',
-      });
-    }
-
-    // 🔥 PUSH SISWA
     kelas.siswa.push({
       id: userId,
       nama: nama || 'Siswa',
@@ -83,13 +65,38 @@ router.post('/join-class', async (req, res) => {
 
     console.log('KELAS SETELAH SAVE:', kelas);
 
+    // 🔥 INI PALING PENTING
     res.json({
       message: 'Berhasil join',
-      kelas,
+      kelas: kelas,
     });
-  } catch (err) {
-    console.log('ERROR SERVER:', err);
 
+  } catch (err) {
+    console.log(err);
+
+    res.status(500).json({
+      message: err.message,
+    });
+  }
+});
+
+// ========================
+// DETAIL CLASS
+// ========================
+router.get('/detail/:id', async (req, res) => {
+  try {
+
+    const kelas = await Class.findById(req.params.id);
+
+    if (!kelas) {
+      return res.status(404).json({
+        message: 'Kelas tidak ditemukan',
+      });
+    }
+
+    res.json(kelas);
+
+  } catch (err) {
     res.status(500).json({
       message: err.message,
     });

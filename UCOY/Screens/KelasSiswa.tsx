@@ -1,4 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, {
+  useRef,
+  useState,
+  useEffect,
+} from 'react';
 import {
   View,
   Text,
@@ -14,15 +18,41 @@ import {
 import { ChevronLeft } from 'lucide-react-native';
 
 export default function DetailKelas({ navigation, route }: any) {
-  const { kelas, ujianList = [] } = route.params || {};
+  const { kelas } = route.params || {};
 
   const scrollRef = useRef<ScrollView>(null);
 
   const [currentX, setCurrentX] = useState(0);
+ const [ujianList, setUjianList] = useState<any[]>([]);
+ 
 
   const judulKelas = `${kelas?.mapel || 'Matematika'} Kelas ${
     kelas?.namaKelas || '11'
   }`;
+
+ const loadUjian = async () => {
+  try {
+
+    console.log('KELAS ID:', kelas._id);
+
+    const res = await fetch(
+      `http://localhost:5000/api/exam/kelas/${kelas._id}`,
+    );
+
+    const data = await res.json();
+
+    console.log('UJIAN DATA:', data);
+
+    setUjianList(data);
+
+  } catch (err) {
+    console.log(err);
+  }
+};
+
+useEffect(() => {
+  loadUjian();
+}, []);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -84,10 +114,12 @@ export default function DetailKelas({ navigation, route }: any) {
               >
                 {kelas?.siswa?.map((item: any, index: number) => (
                   <View key={index} style={styles.studentItem}>
-                    <Image
-                      source={{
-                        uri: item?.foto || 'https://i.pravatar.cc/150?img=12',
-                      }}
+                   <Image
+                      source={
+                        item?.avatar
+                          ? { uri: item.avatar }
+                          : require('./profile.png')
+                      }
                       style={styles.studentImage}
                     />
 
@@ -114,54 +146,67 @@ export default function DetailKelas({ navigation, route }: any) {
 
         {/* ================= UJIAN ================= */}
         {ujianList.length > 0 ? (
-          <View style={styles.examContainer}>
-            <View style={styles.examHeader}>
-              <Text style={styles.examTitle}>Ujian</Text>
+  <View style={styles.examContainer}>
+    <View style={styles.examHeader}>
+      <Text style={styles.examTitle}>Ujian</Text>
+    </View>
 
-              <View style={styles.dateBadge}>
-                <Text style={styles.dateText}>
-                  {ujianList[ujianList.length - 1].tanggal}
-                </Text>
-              </View>
-            </View>
+    {ujianList.map((item: any, index: number) => (
+      <TouchableOpacity
+        key={index}
+        style={styles.examCard}
+        activeOpacity={0.85}
+      >
+        {/* KIRI */}
+        <View style={styles.examLeft}>
 
-            {ujianList.map((item: any, index: number) => (
-              <TouchableOpacity
-                key={index}
-                style={styles.examCard}
-                activeOpacity={0.8}
-              >
-                {/* kiri */}
-                <View style={styles.examLeft}>
-                  <Text style={styles.examDate}>
-                    {new Date(item.tanggal).getDate()}
-                  </Text>
-                </View>
-                {/* tengah */}
-                <View style={styles.examCenter}>
-                  <Text style={styles.examMapel}>{item.judul}</Text>
+          <Image
+            source={require('./1234.png')}
+            style={styles.examLogo}
+            resizeMode="contain"
+          />
 
-                  <Text style={styles.examSub}>
-                    {new Date(item.tanggal).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })}
-                  </Text>
-                </View>
+        </View>
 
-                {/* kanan */}
-                <View style={styles.examRight}>
-                  <Text style={styles.examTime}>{item.durasi}</Text>
+        {/* TENGAH */}
+        <View style={styles.examCenter}>
 
-                  <TouchableOpacity style={styles.examButton}>
-                    <Text style={styles.examButtonText}>Masuk Ujian</Text>
-                  </TouchableOpacity>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-        ) : (
+          <Text style={styles.examMapel}>
+            {item.judul}
+          </Text>
+
+          <Text style={styles.examSub}>
+            {item.tanggal}
+          </Text>
+
+        </View>
+
+        {/* KANAN */}
+        <View style={styles.examRight}>
+
+          <Text style={styles.examTime}>
+            {item.waktu}
+          </Text>
+
+          <TouchableOpacity
+            style={styles.examButton}
+            onPress={() =>
+              navigation.navigate('DetailUjianSiswa', {
+                ujian: item,
+                kelas,
+              })
+            }
+          >
+            <Text style={styles.examButtonText}>
+              Masuk Ujian
+            </Text>
+          </TouchableOpacity>
+
+        </View>
+      </TouchableOpacity>
+    ))}
+  </View>
+) : (
           <View style={styles.emptyExamContainer}>
             <Text style={styles.emptyExamBig}>Belum Ada Ujian</Text>
 
@@ -306,154 +351,138 @@ const styles = StyleSheet.create({
   },
 
   examContainer: {
-    backgroundColor: '#fff',
+  backgroundColor: '#fff',
 
-    marginHorizontal: 20,
-    marginTop: 80,
+  marginHorizontal: 18,
+  marginTop: 80,
 
-    borderRadius: 28,
+  borderRadius: 26,
 
-    padding: 18,
+  padding: 16,
 
-    minHeight: 400,
+  minHeight: 260,
 
-    elevation: 4,
-  },
+  elevation: 3,
+},
 
-  examHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+examHeader: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
 
-    marginBottom: 24,
-  },
+  marginBottom: 18,
+},
 
-  examTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#000',
-  },
+examTitle: {
+  fontSize: 22,
+  fontWeight: '800',
+  color: '#111',
+},
 
-  dateBadge: {
-    backgroundColor: '#F3F3F3',
+arrow: {
+  fontSize: 28,
+  color: '#000',
+  paddingHorizontal: 4,
+},
 
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+emptyExamContainer: {
+  marginTop: 95,
 
-    borderRadius: 16,
-  },
+  justifyContent: 'center',
+  alignItems: 'center',
 
-  dateText: {
-    color: '#666',
-    fontWeight: '600',
-    fontSize: 15,
-  },
+  paddingHorizontal: 20,
+},
 
-  arrow: {
-    fontSize: 28,
-    color: '#000',
-    paddingHorizontal: 4,
-  },
+emptyExamBig: {
+  fontSize: 22,
+  fontWeight: '700',
+  color: '#222',
+},
 
-  emptyExamContainer: {
-    marginTop: 95,
+emptyExamDesc: {
+  marginTop: 8,
+  fontSize: 15,
+  color: '#888',
+},
 
-    justifyContent: 'center',
-    alignItems: 'center',
+examCard: {
+  backgroundColor: '#241FAF',
 
-    paddingHorizontal: 20,
-  },
+  borderRadius: 18,
 
-  emptyExamBig: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#222',
-  },
+  paddingVertical: 12,
+  paddingHorizontal: 12,
 
-  emptyExamDesc: {
-    marginTop: 8,
-    fontSize: 15,
-    color: '#888',
-  },
+  flexDirection: 'row',
+  alignItems: 'center',
 
-  examCard: {
-    backgroundColor: '#241FAF',
+  marginTop: 10,
+},
 
-    borderRadius: 18,
+examLeft: {
+  marginRight: 10,
+},
 
-    paddingVertical: 14,
-    paddingHorizontal: 14,
+examLogo: {
+  width: 46,
+  height: 46,
+},
 
-    flexDirection: 'row',
-    alignItems: 'center',
+examCenter: {
+  flex: 1,
+},
 
-    marginTop: 10,
-  },
+examMapel: {
+  color: '#fff',
+  fontSize: 17,
+  fontWeight: '700',
+},
 
-  examLeft: {
-    marginRight: 14,
-    alignItems: 'center',
-  },
+examSub: {
+  color: '#E6E4FF',
+  marginTop: 3,
+  fontSize: 11,
+},
 
-  examDate: {
-    color: '#fff',
-    fontSize: 34,
-    fontWeight: '800',
-  },
+examRight: {
+  alignItems: 'flex-end',
+},
 
-  examCenter: {
-    flex: 1,
-  },
+examTime: {
+  color: '#fff',
+  fontSize: 15,
+  fontWeight: '700',
+  marginBottom: 10,
+},
 
-  examMapel: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '700',
-  },
+examButton: {
+  backgroundColor: '#B8E61B',
 
-  examSub: {
-    color: '#fff',
-    marginTop: 3,
-    fontSize: 12,
-  },
+  paddingHorizontal: 14,
+  paddingVertical: 7,
 
-  examRight: {
-    alignItems: 'flex-end',
-  },
+  borderRadius: 8,
 
-  examTime: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 12,
-  },
+  minWidth: 95,
+  alignItems: 'center',
+},
 
-  examButton: {
-    backgroundColor: '#B8E61B',
+examButtonText: {
+  color: '#fff',
+  fontWeight: '700',
+  fontSize: 12,
+},
 
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+emptyExam: {
+  justifyContent: 'center',
+  alignItems: 'center',
+  paddingVertical: 40,
+},
 
-    borderRadius: 8,
-
-    minWidth: 100,
-    alignItems: 'center',
-  },
-
-  examButtonText: {
-    color: '#fff',
-    fontWeight: '700',
-  },
-
-  emptyExam: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 40,
-  },
-
-  emptyExamText: {
-    color: '#888',
-    fontSize: 16,
-    fontWeight: '500',
-  },
+emptyExamText: {
+  color: '#888',
+  fontSize: 16,
+  fontWeight: '500',
+},
 });

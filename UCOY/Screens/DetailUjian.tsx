@@ -41,7 +41,7 @@ const handleTutupUjian = () => {
       onPress: async () => {
         try {
           const response = await fetch(
-           `http://10.0.2.2:5000/api/exam/close/${currentUjian._id}`,
+           `http://localhost:5000/api/exam/close/${currentUjian._id}`,
             { method: 'PUT' },
           );
 
@@ -78,7 +78,7 @@ const handleHapusSoal = () => {
       onPress: async () => {
         try {
           const response = await fetch(
-            `http://10.0.2.2:5000/api/exam/delete/${currentUjian._id}`,
+            `http://localhost:5000/api/exam/delete/${currentUjian._id}`,
             { method: 'DELETE' },
           );
 

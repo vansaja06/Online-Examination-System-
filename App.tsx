@@ -19,6 +19,9 @@ import EditProfileSiswa from './UCOY/Screens/EditProfileSiswa';
 import DetailUjian from './UCOY/Screens/DetailUjian';
 import ScanQR from './UCOY/Screens/ScanQR';
 import ImmersiveMode from 'react-native-immersive-mode';
+import DetailUjianSiswa from './UCOY/Screens/DetailUjianSiswa';
+import KerjakanUjian from './UCOY/Screens/KerjakanUjian';
+import HasilUjian from './UCOY/Screens/HasilUjian';
 
 // ================= TYPES =================
 export type RootStackParamList = {
@@ -47,10 +50,17 @@ export type RootStackParamList = {
     tanggal: string;
     waktu: string;
     durasi: string;
+    guruNama: string;
   };
 
-  KelasSiswa: undefined;
-  Formbuatsoal: { kelas: any };
+  KelasSiswa: {
+  kelas: any;
+};
+
+ Formbuatsoal: {
+  kelas: any;
+  guruNama: string;
+};
   EditProfileGuru: undefined;
   EditProfileSiswa: undefined;
 
@@ -58,6 +68,24 @@ export type RootStackParamList = {
     ujian: any;
     kelas: any;
   };
+
+  DetailUjianSiswa: {
+  ujian: any;
+  kelas: any;
+};
+
+KerjakanUjian: {
+  ujian: any;
+  kelas: any;
+};
+
+HasilUjian: {
+  nilai: number;
+  benar: number;
+  total: number;
+  ujian: any;
+  kelas: any;
+};
 
   ScanQR: undefined;
 };
@@ -127,6 +155,20 @@ export default function App() {
         <Stack.Screen name="EditProfileSiswa" component={EditProfileSiswa} />
         <Stack.Screen name="DetailUjian" component={DetailUjian} />
         <Stack.Screen name="ScanQR" component={ScanQR} />
+        <Stack.Screen
+          name="DetailUjianSiswa"
+          component={DetailUjianSiswa}
+        />
+
+        <Stack.Screen
+          name="KerjakanUjian"
+          component={KerjakanUjian}
+        />
+
+        <Stack.Screen
+          name="HasilUjian"
+          component={HasilUjian}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

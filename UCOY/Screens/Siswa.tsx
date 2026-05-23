@@ -36,6 +36,10 @@ const getAvatarKey = (userData: any) => {
   return `avatar_siswa_${email}`;
 };
 
+const getKelasKey = (userData: any) => {
+  return `kelas_siswa_${userData?._id}`;
+};
+
 export default function Siswa({ navigation, route }: any) {
   const [kodeKelas, setKodeKelas] = useState('');
   const [kelasSaya, setKelasSaya] = useState<any[]>([]);
@@ -65,18 +69,23 @@ export default function Siswa({ navigation, route }: any) {
   // =========================
   // LOAD KELAS
   // =========================
-  const loadKelas = async () => {
-    const data = await AsyncStorage.getItem('kelas');
-    const userData = await AsyncStorage.getItem('user');
+const loadKelas = async () => {
 
-    console.log('USER DATA:', userData);
+  const userData = await AsyncStorage.getItem('user');
 
-    const list = data ? JSON.parse(data) : [];
-    const user = userData ? JSON.parse(userData) : null;
+  console.log('USER DATA:', userData);
 
-    console.log('PARSED USER:', user);
+  const user = userData ? JSON.parse(userData) : null;
 
-    if (!user) return;
+  if (!user) return;
+
+  const data = await AsyncStorage.getItem(
+    getKelasKey(user),
+  );
+
+  const list = data ? JSON.parse(data) : [];
+
+  console.log('PARSED USER:', user);
 
     // =========================
     // FIX NAMA + AVATAR TETAP TERSIMPAN SETELAH LOGOUT
@@ -111,22 +120,20 @@ export default function Siswa({ navigation, route }: any) {
       }),
     );
 
-    const kelasUser = list.filter((k: any) =>
-      k.siswa?.some((s: any) => s.id?.toString() === user._id),
-    );
+ console.log('LIST FINAL:', list);
 
-    setKelasSaya(kelasUser);
-  };
+setKelasSaya(list);
+};
 
-  useEffect(() => {
+ useEffect(() => {
+  loadKelas();
+
+  const unsubscribe = navigation.addListener('focus', () => {
     loadKelas();
+  });
 
-    const unsubscribe = navigation.addListener('focus', () => {
-      loadKelas();
-    });
-
-    return unsubscribe;
-  }, [navigation]);
+  return unsubscribe;
+}, [navigation]);
 
   useEffect(() => {
     if (route.params?.kodeQR) {
@@ -158,31 +165,47 @@ export default function Siswa({ navigation, route }: any) {
         }),
       });
 
-      const data = await res.json();
+     const data = await res.json();
 
-      // ambil data lama
-      const existing = await AsyncStorage.getItem('kelas');
-      let list = existing ? JSON.parse(existing) : [];
+console.log('DATA BACKEND:', data);
 
-      // push kelas baru (hindari duplicate)
-      const sudahAda = list.find((k: any) => k._id === data.kelas._id);
+if (!res.ok) {
+  Alert.alert(data.message || 'Gagal join');
+  return;
+}
 
-      if (!sudahAda) {
-        list.push(data.kelas);
-        await AsyncStorage.setItem('kelas', JSON.stringify(list));
-      }
+const kelasBaru = data.kelas;
 
-      // reload UI
-      loadKelas();
+console.log('KELAS BARU:', kelasBaru);
 
-      if (!res.ok) {
-        Alert.alert(data.message || 'Gagal join');
-        return;
-      }
+if (!kelasBaru) {
+  Alert.alert('kelasBaru undefined');
+  return;
+}
 
-      navigation.navigate('KelasSiswa', {
-        kelas: data.kelas,
-      });
+const key = getKelasKey(user);
+
+console.log('KEY STORAGE:', key);
+
+const existing = await AsyncStorage.getItem(key);
+
+console.log('EXISTING:', existing);
+
+let list = existing ? JSON.parse(existing) : [];
+
+list.push(kelasBaru);
+
+await AsyncStorage.setItem(
+  key,
+  JSON.stringify(list),
+);
+
+console.log('LIST SETELAH SAVE:', list);
+
+setKelasSaya(list);
+
+Alert.alert('Berhasil join kelas');
+
     } catch (err) {
       console.log(err);
       Alert.alert('Server error');
@@ -391,7 +414,7 @@ export default function Siswa({ navigation, route }: any) {
 
         {kelasSaya.length > 0 ? (
           kelasSaya.map((kelas, index) => (
-            <View key={index} style={styles.classContainer}>
+            <View key={kelas._id} style={styles.classContainer}>
               <View style={styles.classCardHorizontal}>
                 {/* LEFT */}
                 <View style={styles.classLeft}>

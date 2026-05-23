@@ -8,8 +8,16 @@ const router = express.Router();
 // ========================
 router.post('/create', async (req, res) => {
   try {
-    const { kelasId, judul, tanggal, waktu, durasi, jumlahSoal, soal } =
-      req.body;
+    const {
+      kelasId,
+      judul,
+      tanggal,
+      waktu,
+      durasi,
+      jumlahSoal,
+      soal,
+      guruNama,
+    } = req.body;
 
     const exam = await Exam.create({
       kelasId,
@@ -19,6 +27,10 @@ router.post('/create', async (req, res) => {
       durasi,
       jumlahSoal,
       soal,
+
+      guru: {
+        nama: guruNama,
+      },
 
       selesai: 0,
       dikerjakan: 0,
@@ -32,14 +44,14 @@ router.post('/create', async (req, res) => {
       exam,
     });
   } catch (err) {
-    console.log(err);
+    console.log('ERROR CREATE EXAM:', err);
+
     res.status(500).json({
       success: false,
       message: err.message,
     });
   }
 });
-
 // ========================
 // GET EXAM BERDASARKAN KELAS
 // ========================

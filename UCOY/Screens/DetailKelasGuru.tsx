@@ -54,7 +54,7 @@ export default function KelolaKelas({ navigation, route }: any) {
   const loadUjian = async () => {
     try {
       const response = await fetch(
-      `http://10.0.2.2:5000/api/exam/kelas/${kelas._id}`,
+      `http://localhost:5000/api/exam/kelas/${kelas._id}`,
       );
 
       const data = await response.json();

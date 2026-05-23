@@ -25,6 +25,7 @@
     "mongoose": "^9.3.3",
     "react": "19.2.3",
     "react-native": "0.84.1",
+    "react-native-circular-progress": "^1.4.1",
     "react-native-immersive-mode": "^2.0.2",
     "react-native-orientation-locker": "^1.7.0",
     "react-native-qrcode-svg": "^6.3.21",

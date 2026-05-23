@@ -2,7 +2,13 @@ import mongoose from 'mongoose';
 
 const soalSchema = new mongoose.Schema({
   pertanyaan: String,
+
   pilihan: [String],
+
+  // 0=A
+  // 1=B
+  // 2=C
+  // dst
   jawabanBenar: Number,
 });
 
@@ -18,6 +24,12 @@ const examSchema = new mongoose.Schema(
       required: true,
     },
 
+    mapel: String,
+
+    guru: {
+      nama: String,
+    },
+
     tanggal: {
       type: String,
       required: true,
@@ -28,7 +40,6 @@ const examSchema = new mongoose.Schema(
       required: true,
     },
 
-    // 🔥 UBAH JADI NUMBER
     durasi: {
       type: Number,
       required: true,

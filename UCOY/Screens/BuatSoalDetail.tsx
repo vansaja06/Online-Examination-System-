@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,6 @@ import {
   Alert,
   TextInput,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../App';
 import { Image, Check } from 'lucide-react-native';
@@ -19,7 +18,15 @@ import axios from 'axios';
 type Props = NativeStackScreenProps<RootStackParamList, 'BuatSoalDetail'>;
 
 export default function BuatSoalDetail({ route, navigation }: Props) {
-  const { jumlahSoal, kelas, judul, tanggal, waktu, durasi } = route.params;
+  const {
+  jumlahSoal,
+  kelas,
+  judul,
+  tanggal,
+  waktu,
+  durasi,
+  guruNama,
+} = route.params;
   const insets = useSafeAreaInsets();
 
   const [currentSoal, setCurrentSoal] = useState<number>(0);
@@ -201,6 +208,8 @@ export default function BuatSoalDetail({ route, navigation }: Props) {
 
                     soal: soalData,
 
+                    guruNama,
+
                     selesai: 0,
                     dikerjakan: 0,
                     belum: 0,
@@ -208,26 +217,32 @@ export default function BuatSoalDetail({ route, navigation }: Props) {
 
                   console.log(dataUjian);
 
-                  const response = await axios.post(
-                    'http://10.0.2.2:5000/api/exam/create',
+                  await axios.post(
+                    'http://localhost:5000/api/exam/create',
                     dataUjian,
                   );
 
                   Alert.alert('Berhasil', 'Ujian berhasil dipublikasikan', [
                     {
                       text: 'OK',
+
                       onPress: () => {
-                        navigation.replace('DetailKelasGuru', {
-                          kelas,
-                          refresh: Date.now(),
-                        });
+                        navigation.replace('DetailKelasGuru', { kelas });
                       },
                     },
                   ]);
-                } catch (error) {
-                  console.log(error);
+                } catch (error: any) {
+                  console.log(
+                    'ERROR ASLI:',
+                    error.response?.data || error.message,
+                  );
 
-                  Alert.alert('Error', 'Gagal menyimpan ujian');
+                  Alert.alert(
+                    'Error',
+                    JSON.stringify(
+                      error.response?.data || error.message,
+                    ),
+                  );
                 }
               }
             }}

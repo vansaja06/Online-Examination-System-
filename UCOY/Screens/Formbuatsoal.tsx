@@ -15,6 +15,7 @@ import { ChevronLeft } from 'lucide-react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../App';
 import Orientation from 'react-native-orientation-locker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // ✅ TYPE HARUS DI ATAS
 type Props = NativeStackScreenProps<RootStackParamList, 'Formbuatsoal'>;
@@ -42,6 +43,19 @@ export default function Formbuatsoal({ navigation, route }: any) {
     };
   }, [navigation]);
 
+const [user, setUser] = useState<any>(null);
+useEffect(() => {
+  const loadUser = async () => {
+    const data = await AsyncStorage.getItem('user');
+
+    if (data) {
+      setUser(JSON.parse(data));
+    }
+  };
+
+  loadUser();
+}, []);
+
   // ✅ SATU handleNext saja
   const isValidTime = (time: string) => {
     const regex = /^([01]\d|2[0-3]):([0-5]\d) - ([01]\d|2[0-3]):([0-5]\d)$/;
@@ -61,7 +75,7 @@ export default function Formbuatsoal({ navigation, route }: any) {
       return;
     }
 
-    navigation.navigate('BuatSoalDetail', {
+      navigation.navigate('BuatSoalDetail', {
       jumlahSoal: parseInt(jumlahSoal),
 
       kelas: route.params.kelas,
@@ -70,6 +84,8 @@ export default function Formbuatsoal({ navigation, route }: any) {
       tanggal,
       waktu,
       durasi: parseInt(durasi),
+
+      guruNama: user?.nama,
     });
   };
   return (
