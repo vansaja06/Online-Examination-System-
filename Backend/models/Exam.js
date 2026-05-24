@@ -68,9 +68,9 @@ const examSchema = new mongoose.Schema(
     },
 
     ditutup: {
-  type: Boolean,
-  default: false,
-},
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );

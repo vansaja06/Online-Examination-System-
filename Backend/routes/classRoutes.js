@@ -70,7 +70,6 @@ router.post('/join-class', async (req, res) => {
       message: 'Berhasil join',
       kelas: kelas,
     });
-
   } catch (err) {
     console.log(err);
 
@@ -85,7 +84,6 @@ router.post('/join-class', async (req, res) => {
 // ========================
 router.get('/detail/:id', async (req, res) => {
   try {
-
     const kelas = await Class.findById(req.params.id);
 
     if (!kelas) {
@@ -95,7 +93,6 @@ router.get('/detail/:id', async (req, res) => {
     }
 
     res.json(kelas);
-
   } catch (err) {
     res.status(500).json({
       message: err.message,

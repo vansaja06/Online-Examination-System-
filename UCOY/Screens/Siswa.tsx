@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   Image,
+  ImageBackground,
   TouchableOpacity,
   ScrollView,
   StatusBar,
@@ -216,19 +217,27 @@ Alert.alert('Berhasil join kelas');
   // BANNER DATA
   // =========================
   const banners = [
-    {
-      title: 'Jujur itu kunci!',
-      desc: 'Kalau kamu memaksa buka pintu dengan\ncurang, siap-siap patah di tengah jalan.',
-    },
-    {
-      title: 'Belajar lebih tenang',
-      desc: 'Fokus pada kemampuanmu sendiri dan\nkerjakan ujian dengan percaya diri.',
-    },
-    {
-      title: 'Masa depan dimulai hari ini',
-      desc: 'Setiap soal yang kamu kerjakan adalah\nlangkah menuju impianmu.',
-    },
-  ];
+  {
+    title: 'Jujur itu kunci!',
+    desc: 'Kalau kamu memaksa buka pintu dengan\ncurang, siap-siap patah di tengah jalan.',
+  },
+  {
+    title: 'Belajar lebih tenang',
+    desc: 'Fokus pada kemampuanmu sendiri dan\nkerjakan ujian dengan percaya diri.',
+  },
+  {
+    title: 'Masa depan dimulai hari ini',
+    desc: 'Setiap soal yang kamu kerjakan adalah\nlangkah menuju impianmu.',
+  },
+  {
+    title: 'Percaya diri!',
+    desc: 'Kerjakan ujian dengan tenang dan\npercaya pada kemampuanmu sendiri.',
+  },
+  {
+    title: 'Usaha tidak bohong!',
+    desc: 'Nilai terbaik datang dari proses\nbelajar yang kamu lakukan sendiri.',
+  },
+];
 
   return (
     <View style={styles.container}>
@@ -335,7 +344,7 @@ Alert.alert('Berhasil join kelas');
         {/* ================= INFO ================= */}
 
         <View style={styles.infoContainer}>
-          <Text style={styles.infoLabel}>Kamu duduk di:</Text>
+          <Text style={styles.infoLabel}>Kamu duduk di :</Text>
 
           <View
             style={[
@@ -376,41 +385,56 @@ Alert.alert('Berhasil join kelas');
 
         {/* ================= BANNER ================= */}
 
-        <ScrollView
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          scrollEventThrottle={16}
-          style={{ marginTop: 18 }}
-          onScroll={event => {
-            const slide = Math.round(event.nativeEvent.contentOffset.x / width);
+     <ScrollView
+  horizontal
+  pagingEnabled
+  showsHorizontalScrollIndicator={false}
+  scrollEventThrottle={16}
+  decelerationRate="fast"
+  style={styles.bannerScroll}
+  onMomentumScrollEnd={event => {
+    const slide = Math.round(event.nativeEvent.contentOffset.x / width);
+    setActiveBanner(slide);
+  }}
+>
+  {banners.map((item, index) => (
+    <View key={index} style={styles.bannerPage}>
+      <View style={styles.banner}>
+        <Image
+          source={require('./carousel.png')}
+          style={styles.bannerOverlay}
+          resizeMode="stretch"
+        />
 
-            setActiveBanner(slide);
-          }}
-        >
-          {banners.map((item, index) => (
-            <View key={index} style={styles.banner}>
-              <Text style={styles.bannerTitle}>{item.title}</Text>
+        <Text style={styles.bannerTitle} allowFontScaling={false}>
+          {item.title}
+        </Text>
 
-              <Text style={styles.bannerDesc}>{item.desc}</Text>
-            </View>
-          ))}
-        </ScrollView>
+        <Text style={styles.bannerDesc} allowFontScaling={false}>
+          {item.desc}
+        </Text>
+      </View>
+    </View>
+  ))}
+</ScrollView>
 
-        {/* DOT */}
+<View style={styles.dotContainer}>
+  {banners.map((_, index) => (
+    <View
+      key={index}
+      style={[
+        styles.dot,
+        activeBanner === index && styles.activeDot,
+      ]}
+    />
+  ))}
+</View>
 
-        <View style={styles.dotContainer}>
-          {banners.map((_, index) => (
-            <View
-              key={index}
-              style={[styles.dot, activeBanner === index && styles.activeDot]}
-            />
-          ))}
-        </View>
+        
 
         {/* ================= KELAS ================= */}
 
-        <Text style={styles.kelasHeading}>Kelas</Text>
+        
 
         {kelasSaya.length > 0 ? (
           kelasSaya.map((kelas, index) => (
@@ -617,7 +641,7 @@ const styles = StyleSheet.create({
 
   header: {
     backgroundColor: '#1D1A9B',
-    paddingTop: 56,
+    paddingTop: 60,
     paddingHorizontal: 16,
     paddingBottom: 82,
     borderBottomLeftRadius: 32,
@@ -812,88 +836,124 @@ const styles = StyleSheet.create({
 
   joinButtonText: {
     color: '#fff',
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '700',
   },
 
   // ================= INFO =================
 
   infoContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 18,
-    paddingHorizontal: 16,
-  },
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginTop: 18,
+  paddingHorizontal: 16,
+},
 
-  infoLabel: {
-    fontSize: 13,
-    color: '#555',
-    marginRight: 10,
-    fontWeight: '500',
-  },
+infoLabel: {
+  fontSize: 16,
+  color: '#5A5A63',
+  marginRight: 10,
+  fontWeight: '500',
+},
 
-  infoBadge: {
-    backgroundColor: '#EFEFEF',
-    minWidth: 92,
-    height: 38,
-    borderRadius: 12,
-    marginRight: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+infoBadge: {
+  minWidth: 112,
+  height: 40,
+  borderRadius: 14,
+  marginRight: 10,
+  justifyContent: 'center',
+  alignItems: 'center',
+  paddingHorizontal: 12,
+},
 
-  infoBadgeText: {
-    color: '#BDBDBD',
-    fontWeight: '600',
-    fontSize: 11,
-  },
+infoBadgeText: {
+  fontWeight: '800',
+  fontSize: 13,
+},
 
-  // ================= BANNER =================
+infoBadgeTextEmpty: {
+  color: '#FFFFFF',
+},
 
-  banner: {
-    width: width - 32,
-    marginHorizontal: 16,
-    backgroundColor: '#2B22B6',
-    borderRadius: 24,
-    paddingHorizontal: 24,
-    paddingTop: 22,
-    paddingBottom: 18,
-    minHeight: 138,
-    justifyContent: 'center',
-  },
+infoBadgeTextFilled: {
+  color: '#1D1A9B',
+  fontSize: 13,
+},
 
-  bannerTitle: {
-    color: '#fff',
-    fontSize: 17,
-    fontWeight: '700',
-    marginBottom: 10,
-  },
+infoBadgeEmpty: {
+  backgroundColor: '#E1E1E1',
+},
 
-  bannerDesc: {
-    color: '#F1F1FF',
-    lineHeight: 21,
-    fontSize: 13,
-    fontWeight: '500',
-  },
+infoBadgeFilled: {
+  backgroundColor: 'rgba(29, 26, 155, 0.15)',
+},
 
-  dotContainer: {
-    flexDirection: 'row',
-    alignSelf: 'center',
-    marginTop: 14,
-  },
+bannerScroll: {
+  marginTop: 18,
+},
 
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#6D66D9',
-    marginHorizontal: 4,
-  },
+bannerPage: {
+  width: width,
+  alignItems: 'center',
+},
 
-  activeDot: {
-    width: 18,
-    backgroundColor: '#FFD33D',
-  },
+banner: {
+  width: width - 32,
+  height: 147,
+  backgroundColor: '#2620A8',
+  borderRadius: 24,
+  overflow: 'hidden',
+  paddingHorizontal: 24,
+  paddingTop: 28,
+},
+bannerImage: {
+  borderRadius: 24,
+},
+
+bannerOverlay: {
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  width: '115%',
+  height: '122%',
+},
+
+bannerTitle: {
+  color: '#FFFFFF',
+  fontSize: 25,
+  lineHeight: 30,
+  fontWeight: '800',
+  marginBottom: 16,
+  zIndex: 2,
+},
+
+bannerDesc: {
+  color: '#FFFFFF',
+  fontSize: 15,
+  lineHeight: 21,
+  fontWeight: '500',
+  zIndex:2,
+},
+
+dotContainer: {
+  marginTop: 15,
+  flexDirection: 'row',
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+
+dot: {
+  width: 8,
+  height: 8,
+  borderRadius: 4,
+  backgroundColor: 'rgba(29, 26, 155, 0.18)',
+  marginHorizontal: 4,
+},
+
+activeDot: {
+  width: 28,
+  backgroundColor: '#FFD33D',
+},
 
   // ================= EMPTY =================
 
@@ -902,7 +962,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 24,
     borderRadius: 22,
-    paddingVertical: 10,
+    paddingVertical: 20,
     paddingHorizontal: 24,
     alignItems: 'center',
 
@@ -919,8 +979,8 @@ const styles = StyleSheet.create({
   },
 
   emptyIcon: {
-    width: 50,
-    height: 50,
+    width: 53,
+    height: 53,
     borderRadius: 27,
     backgroundColor: '#ECE9FF',
     justifyContent: 'center',
@@ -929,7 +989,7 @@ const styles = StyleSheet.create({
   },
 
   emptyTitle: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '700',
     color: '#111',
     marginBottom: 6,
@@ -937,22 +997,13 @@ const styles = StyleSheet.create({
 
   emptyDesc: {
     textAlign: 'center',
-    color: '#777',
+    color: '#000',
     lineHeight: 20,
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '400',
   },
 
   // ================= CLASS CARD =================
-
-  kelasHeading: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#111',
-    marginTop: 22,
-    marginBottom: 12,
-    paddingHorizontal: 16,
-  },
 
   classContainer: {
     backgroundColor: '#FFFFFF',
@@ -1062,20 +1113,5 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
 
-  infoBadgeEmpty: {
-    backgroundColor: '#EFEFEF',
-  },
-
-  infoBadgeFilled: {
-    backgroundColor: 'rgba(29, 26, 155, 0.2)',
-  },
-
-  infoBadgeTextEmpty: {
-    color: '#1D1A9B',
-    opacity: 20,
-  },
-
-  infoBadgeTextFilled: {
-    color: '#1D1A9B',
-  },
+ 
 });

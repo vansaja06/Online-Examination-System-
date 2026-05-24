@@ -26,7 +26,7 @@ interface KelasType {
 }
 
 const { width } = Dimensions.get('window');
-const HEADER_HEIGHT = 230;
+const HEADER_HEIGHT = 195;
 
 export default function Guru({ navigation }: any) {
   const [nama, setNama] = useState('');
@@ -646,15 +646,15 @@ const styles = StyleSheet.create({
   profileContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 90,
-    marginLeft: 30,
+    marginTop: 50,
+    marginLeft: 16,
     zIndex: 5,
     position: 'absolute',
   },
 
   profileImage: {
-    width: 60,
-    height: 60,
+    width: 55,
+    height: 55,
     borderRadius: 50,
     backgroundColor: '#ccc',
     borderWidth: 3,

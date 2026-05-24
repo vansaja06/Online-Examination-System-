@@ -15,16 +15,15 @@ import type { RootStackParamList } from '../../App';
 
 const { width } = Dimensions.get('window');
 
-const CENTER_BUTTON_SIZE = 72;
-const TAB_BAR_HEIGHT = 80;
-const GAP = 8;
-const CURVE_DEPTH = 40;
+const CENTER_BUTTON_SIZE = 58;
+const TAB_BAR_HEIGHT = 70;
+const CUTOUT_RADIUS = 42;
+const CUTOUT_DEPTH = 38;
 
 const COLORS = {
-  primary: '#1A1CAD',
+  primary: '#2417B8',
   background: '#FFFFFF',
-  textActive: '#1A1CAD',
-  textInactive: '#9CB1CD',
+  inactive: '#9CB1CD',
 };
 
 interface Props {
@@ -33,18 +32,21 @@ interface Props {
 
 const getPath = () => {
   const center = width / 2;
-  const radius = CENTER_BUTTON_SIZE / 2 + GAP;
+  const r = CUTOUT_RADIUS;
+  const d = CUTOUT_DEPTH;
 
   return `
-    M0 0
-    H${center - radius}
-    C${center - radius + 8} 0 ${
-    center - radius + 12
-  } ${CURVE_DEPTH} ${center} ${CURVE_DEPTH}
-    C${center + radius - 12} ${CURVE_DEPTH} ${center + radius - 8} 0 ${
-    center + radius
-  } 0
-    H${width}
+    M0 14
+    Q0 0 14 0
+    H${center - r - 22}
+
+    C${center - r - 8} 0 ${center - r} 8 ${center - r + 4} 22
+    C${center - r + 12} ${d} ${center - 24} ${d} ${center} ${d}
+    C${center + 24} ${d} ${center + r - 12} ${d} ${center + r - 4} 22
+    C${center + r} 8 ${center + r + 8} 0 ${center + r + 22} 0
+
+    H${width - 14}
+    Q${width} 0 ${width} 14
     V${TAB_BAR_HEIGHT}
     H0
     Z
@@ -66,27 +68,26 @@ export default function Footersiswa({ activeTab }: Props) {
         <Path d={getPath()} fill={COLORS.background} />
       </Svg>
 
+      <TouchableOpacity activeOpacity={0.85} style={styles.fabButton}>
+        <BookOpen size={30} color="#FFFFFF" strokeWidth={2.5} />
+      </TouchableOpacity>
+
       <View style={styles.tabContainer}>
         <TouchableOpacity
-          style={styles.tabLeft}
+          style={styles.tabItem}
           activeOpacity={0.8}
           onPress={() => navigation.navigate('Siswa')}
         >
           <House
-            size={25}
-            strokeWidth={2.3}
-            color={
-              activeTab === 'home' ? COLORS.textActive : COLORS.textInactive
-            }
+            size={22}
+            strokeWidth={2.4}
+            color={activeTab === 'home' ? COLORS.primary : COLORS.inactive}
           />
           <Text
             style={[
               styles.text,
               {
-                color:
-                  activeTab === 'home'
-                    ? COLORS.textActive
-                    : COLORS.textInactive,
+                color: activeTab === 'home' ? COLORS.primary : COLORS.inactive,
               },
             ]}
           >
@@ -97,25 +98,21 @@ export default function Footersiswa({ activeTab }: Props) {
         <View style={styles.centerSpacer} />
 
         <TouchableOpacity
-          style={styles.tabRight}
+          style={styles.tabItem}
           activeOpacity={0.8}
           onPress={() => navigation.navigate('Profilesiswa')}
         >
           <UserRound
-            size={25}
-            strokeWidth={2.3}
-            color={
-              activeTab === 'profile' ? COLORS.textActive : COLORS.textInactive
-            }
+            size={22}
+            strokeWidth={2.4}
+            color={activeTab === 'profile' ? COLORS.primary : COLORS.inactive}
           />
           <Text
             style={[
               styles.text,
               {
                 color:
-                  activeTab === 'profile'
-                    ? COLORS.textActive
-                    : COLORS.textInactive,
+                  activeTab === 'profile' ? COLORS.primary : COLORS.inactive,
               },
             ]}
           >
@@ -123,10 +120,6 @@ export default function Footersiswa({ activeTab }: Props) {
           </Text>
         </TouchableOpacity>
       </View>
-
-      <TouchableOpacity activeOpacity={0.9} style={styles.fabButton}>
-        <BookOpen size={30} strokeWidth={2.4} color="#FFFFFF" />
-      </TouchableOpacity>
     </View>
   );
 }
@@ -134,85 +127,83 @@ export default function Footersiswa({ activeTab }: Props) {
 const styles = StyleSheet.create({
   footerWrapper: {
     position: 'absolute',
+    left: 0,
+    right: 0,
     bottom: 0,
-    width: '100%',
-    height: TAB_BAR_HEIGHT,
-    zIndex: 10,
-    elevation: 24,
+    height: TAB_BAR_HEIGHT + 34,
+    alignItems: 'center',
+    zIndex: 1,
+    elevation: 99,
   },
 
   svg: {
     position: 'absolute',
     bottom: 0,
     left: 0,
+
     ...Platform.select({
       android: {
-        elevation: 10,
+        elevation: 14,
       },
       ios: {
         shadowColor: '#000',
-        shadowOpacity: 0.12,
-        shadowOffset: { width: 0, height: -4 },
-        shadowRadius: 10,
+        shadowOpacity: 0.1,
+        shadowOffset: { width: 0, height: -3 },
+        shadowRadius: 12,
       },
     }),
   },
 
   tabContainer: {
-    flexDirection: 'row',
+    position: 'absolute',
+    bottom: 0,
+    width: width,
     height: TAB_BAR_HEIGHT,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: 24,
     zIndex: 2,
   },
 
-  tabLeft: {
+  tabItem: {
     flex: 1,
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: 6,
-  },
-
-  tabRight: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingBottom: 6,
+    paddingTop: 10,
   },
 
   centerSpacer: {
-    width: CENTER_BUTTON_SIZE + GAP * 2 + 16,
-  },
-
-  text: {
-    fontSize: 14,
-    marginTop: 4,
-    fontWeight: '500',
+    width: CENTER_BUTTON_SIZE + 48,
   },
 
   fabButton: {
     position: 'absolute',
-    top: -CURVE_DEPTH,
-    left: width / 2 - CENTER_BUTTON_SIZE / 2,
+    top: 6,
     width: CENTER_BUTTON_SIZE,
     height: CENTER_BUTTON_SIZE,
     borderRadius: CENTER_BUTTON_SIZE / 2,
     backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 3,
+    zIndex: 5,
 
     ...Platform.select({
       android: {
-        elevation: 12,
+        elevation: 18,
       },
       ios: {
-        shadowColor: '#000',
-        shadowOpacity: 0.18,
-        shadowOffset: { width: 0, height: 4 },
-        shadowRadius: 6,
+        shadowColor: COLORS.primary,
+        shadowOpacity: 0.35,
+        shadowOffset: { width: 0, height: 6 },
+        shadowRadius: 10,
       },
     }),
+  },
+
+  text: {
+    fontSize: 13,
+    marginTop: 3,
+    fontWeight: '500',
   },
 });

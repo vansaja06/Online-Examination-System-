@@ -11,24 +11,14 @@ import {
   ScrollView,
 } from 'react-native';
 
-import {
-  ChevronLeft,
-  Clock3,
-  Calendar,
-} from 'lucide-react-native';
+import { ChevronLeft, Clock3, Calendar } from 'lucide-react-native';
 
-export default function DetailUjianSiswa({
-  navigation,
-  route,
-}: any) {
+export default function DetailUjianSiswa({ navigation, route }: any) {
   const { ujian, kelas } = route.params;
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor="#241FAF"
-      />
+      <StatusBar barStyle="light-content" backgroundColor="#241FAF" />
 
       {/* HEADER */}
 
@@ -44,37 +34,28 @@ export default function DetailUjianSiswa({
           {kelas.mapel} Kelas {kelas.namaKelas}
         </Text>
 
-        <Image
-          source={require('./tulis.png')}
-          style={styles.bgImage}
-        />
+        <Image source={require('./tulis.png')} style={styles.bgImage} />
       </View>
 
       {/* CARD */}
 
       <ScrollView
-  style={styles.card}
-  showsVerticalScrollIndicator={false}
-  contentContainerStyle={{
-    paddingBottom: 30,
-  }}
->
-        <Text style={styles.title}>
-          {ujian.judul}
-        </Text>
+        style={styles.card}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingBottom: 30,
+        }}
+      >
+        <Text style={styles.title}>{ujian.judul}</Text>
 
-        <Text style={styles.label}>
-          Jadwal Ujian
-        </Text>
+        <Text style={styles.label}>Jadwal Ujian</Text>
 
         {/* TANGGAL */}
 
         <View style={styles.row}>
           <Calendar size={20} color="#000" />
 
-          <Text style={styles.info}>
-            {ujian.tanggal}
-          </Text>
+          <Text style={styles.info}>{ujian.tanggal}</Text>
         </View>
 
         {/* WAKTU */}
@@ -82,27 +63,21 @@ export default function DetailUjianSiswa({
         <View style={styles.row}>
           <Clock3 size={20} color="#000" />
 
-          <Text style={styles.info}>
-            {ujian.waktu}
-          </Text>
+          <Text style={styles.info}>{ujian.waktu}</Text>
         </View>
 
         {/* SISWA */}
 
         <View style={styles.studentRow}>
-          {kelas?.siswa
-          .slice(0, 3)
-              .map((item: any, index: number) => (
-                <Image
-                  key={item._id || index}
-                  source={
-                    item?.avatar
-                      ? { uri: item.avatar }
-                      : require('./profile.png')
-                  }
-                  style={styles.studentImage}
-                />
-              ))}
+          {kelas?.siswa.slice(0, 3).map((item: any, index: number) => (
+            <Image
+              key={item._id || index}
+              source={
+                item?.avatar ? { uri: item.avatar } : require('./profile.png')
+              }
+              style={styles.studentImage}
+            />
+          ))}
 
           <Text style={styles.studentText}>
             + {kelas?.siswa?.length || 0} anggota
@@ -111,12 +86,11 @@ export default function DetailUjianSiswa({
 
         {/* RULE */}
 
-        <Text style={styles.ruleTitle}>
-          Aturan Mengerjakan
-        </Text>
+        <Text style={styles.ruleTitle}>Aturan Mengerjakan</Text>
 
         <Text style={styles.rule}>
-          1. Setiap peserta wajib login menggunakan NIS serta mengisi token ujian.
+          1. Setiap peserta wajib login menggunakan NIS serta mengisi token
+          ujian.
         </Text>
 
         <Text style={styles.rule}>
@@ -124,7 +98,9 @@ export default function DetailUjianSiswa({
         </Text>
 
         <Text style={styles.rule}>
-          3. Dilarang membuka aplikasi lain, layar belah, mengusap layar untuk keluar, menjawab pesan, atau menekan tombol “x” selama ujian berlangsung.
+          3. Dilarang membuka aplikasi lain, layar belah, mengusap layar untuk
+          keluar, menjawab pesan, atau menekan tombol “x” selama ujian
+          berlangsung.
         </Text>
 
         <Text
@@ -135,7 +111,8 @@ export default function DetailUjianSiswa({
             },
           ]}
         >
-          4. Jika terdeteksi, sistem akan langsung mengunci ujian dan menampilkan pesan: “Pelanggaran terdeteksi. Ujian di-reset.”
+          4. Jika terdeteksi, sistem akan langsung mengunci ujian dan
+          menampilkan pesan: “Pelanggaran terdeteksi. Ujian di-reset.”
         </Text>
 
         {/* BUTTON */}
@@ -149,9 +126,7 @@ export default function DetailUjianSiswa({
             })
           }
         >
-          <Text style={styles.buttonText}>
-            Mulai Ujian
-          </Text>
+          <Text style={styles.buttonText}>Mulai Ujian</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

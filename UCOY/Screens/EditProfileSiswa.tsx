@@ -133,8 +133,8 @@ export default function EditProfileSiswa({ navigation }: any) {
         setTanggal(finalUser.tanggal || '');
 
         setGender(finalUser.gender || 'Laki-Laki');
-        setKelas(finalUser.kelas || '11 SMK');
-        setJurusan(finalUser.jurusan || 'PPLG');
+        setKelas(finalUser.kelas || 'Pilih Kelas');
+        setJurusan(finalUser.jurusan || 'Pilih Jurusan');
 
         setSelectedAvatar(finalUser.avatar || defaultSiswaAvatar);
       }

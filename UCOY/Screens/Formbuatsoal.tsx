@@ -43,18 +43,18 @@ export default function Formbuatsoal({ navigation, route }: any) {
     };
   }, [navigation]);
 
-const [user, setUser] = useState<any>(null);
-useEffect(() => {
-  const loadUser = async () => {
-    const data = await AsyncStorage.getItem('user');
+  const [user, setUser] = useState<any>(null);
+  useEffect(() => {
+    const loadUser = async () => {
+      const data = await AsyncStorage.getItem('user');
 
-    if (data) {
-      setUser(JSON.parse(data));
-    }
-  };
+      if (data) {
+        setUser(JSON.parse(data));
+      }
+    };
 
-  loadUser();
-}, []);
+    loadUser();
+  }, []);
 
   // ✅ SATU handleNext saja
   const isValidTime = (time: string) => {
@@ -75,7 +75,7 @@ useEffect(() => {
       return;
     }
 
-      navigation.navigate('BuatSoalDetail', {
+    navigation.navigate('BuatSoalDetail', {
       jumlahSoal: parseInt(jumlahSoal),
 
       kelas: route.params.kelas,
