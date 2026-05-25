@@ -13,22 +13,34 @@ import {
   Platform,
   Image,
   ScrollView,
+  Alert,
 } from 'react-native';
 
 import { ChevronLeft } from 'lucide-react-native';
 
 export default function DetailKelas({ navigation, route }: any) {
-  const { kelas } = route.params || {};
+  const { kelas, user } = route.params || {};
 
   const scrollRef = useRef<ScrollView>(null);
 
   const [currentX, setCurrentX] = useState(0);
  const [ujianList, setUjianList] = useState<any[]>([]);
+ const [historySaya, setHistorySaya] =
+  useState<any[]>([]);
  
 
   const judulKelas = `${kelas?.mapel || 'Matematika'} Kelas ${
     kelas?.namaKelas || '11'
   }`;
+
+  const ujianBelumDikerjakan =
+  ujianList.filter((ujian) => {
+
+    return !historySaya.some(
+      (h: any) =>
+        h.ujianId === ujian._id,
+    );
+  });
 
  const loadUjian = async () => {
   try {
@@ -50,8 +62,31 @@ export default function DetailKelas({ navigation, route }: any) {
   }
 };
 
+const loadHistory = async () => {
+  try {
+
+    const res = await fetch(
+      `http://localhost:5000/api/history/siswa/${user._id}`,
+    );
+
+    const data = await res.json();
+
+    console.log(
+      'HISTORY SISWA:',
+      data,
+    );
+
+    setHistorySaya(data);
+
+  } catch (err) {
+    console.log(err);
+  }
+};
+
 useEffect(() => {
   loadUjian();
+
+  loadHistory();
 }, []);
 
   return (
@@ -145,76 +180,132 @@ useEffect(() => {
         </View>
 
         {/* ================= UJIAN ================= */}
-        {ujianList.length > 0 ? (
+
+   {ujianBelumDikerjakan.length > 0 ? (
+
   <View style={styles.examContainer}>
+
     <View style={styles.examHeader}>
-      <Text style={styles.examTitle}>Ujian</Text>
+      <Text style={styles.examTitle}>
+        Ujian
+      </Text>
     </View>
 
-    {ujianList.map((item: any, index: number) => (
-      <TouchableOpacity
-        key={index}
-        style={styles.examCard}
-        activeOpacity={0.85}
-      >
-        {/* KIRI */}
-        <View style={styles.examLeft}>
+    {ujianBelumDikerjakan.map(
+      (item: any, index: number) => {
 
-          <Image
-            source={require('./1234.png')}
-            style={styles.examLogo}
-            resizeMode="contain"
-          />
-
-        </View>
-
-        {/* TENGAH */}
-        <View style={styles.examCenter}>
-
-          <Text style={styles.examMapel}>
-            {item.judul}
-          </Text>
-
-          <Text style={styles.examSub}>
-            {item.tanggal}
-          </Text>
-
-        </View>
-
-        {/* KANAN */}
-        <View style={styles.examRight}>
-
-          <Text style={styles.examTime}>
-            {item.waktu}
-          </Text>
-
+        return (
           <TouchableOpacity
-            style={styles.examButton}
-            onPress={() =>
-              navigation.navigate('DetailUjianSiswa', {
-                ujian: item,
-                kelas,
-              })
-            }
+            key={index}
+            style={styles.examCard}
+            activeOpacity={0.85}
           >
-            <Text style={styles.examButtonText}>
-              Masuk Ujian
-            </Text>
+
+            {/* KIRI */}
+            <View style={styles.examLeft}>
+              <Image
+                source={require('./1234.png')}
+                style={styles.examLogo}
+                resizeMode="contain"
+              />
+            </View>
+
+            {/* TENGAH */}
+            <View style={styles.examCenter}>
+              <Text style={styles.examMapel}>
+                {item.judul}
+              </Text>
+
+              <Text style={styles.examSub}>
+                {item.tanggal}
+              </Text>
+            </View>
+
+            {/* KANAN */}
+            <View style={styles.examRight}>
+
+              <Text style={styles.examTime}>
+                {item.waktu}
+              </Text>
+
+              {item.ditutup ? (
+
+                <TouchableOpacity
+                  style={[
+                    styles.examButton,
+                    {
+                      backgroundColor: '#999',
+                    },
+                  ]}
+                  onPress={() =>
+                    Alert.alert(
+                      'Ujian Ditutup',
+                      'Ujian sudah ditutup oleh guru',
+                    )
+                  }
+                >
+                  <Text style={styles.examButtonText}>
+                    Ditutup
+                  </Text>
+                </TouchableOpacity>
+
+              ) : (
+
+                <TouchableOpacity
+                  style={styles.examButton}
+                  onPress={() =>
+                    navigation.navigate(
+                      'DetailUjianSiswa',
+                      {
+                        ujian: item,
+                        kelas,
+                        user,
+                      },
+                    )
+                  }
+                >
+                  <Text style={styles.examButtonText}>
+                    Masuk Ujian
+                  </Text>
+                </TouchableOpacity>
+
+              )}
+
+            </View>
+
           </TouchableOpacity>
+        );
+      },
+    )}
 
-        </View>
-      </TouchableOpacity>
-    ))}
   </View>
-) : (
-          <View style={styles.emptyExamContainer}>
-            <Text style={styles.emptyExamBig}>Belum Ada Ujian</Text>
 
-            <Text style={styles.emptyExamDesc}>
-              Guru belum menambahkan soal ujian
-            </Text>
-          </View>
-        )}
+) : historySaya.length > 0 ? (
+
+  <View style={styles.emptyExamContainer}>
+    <Text style={styles.emptyExamBig}>
+      Anda sudah menyelesaikan ujian
+    </Text>
+
+    <Text style={styles.emptyExamDesc}>
+      Guru belum menambahkan ujian lagi
+    </Text>
+  </View>
+
+) : (
+
+  <View style={styles.emptyExamContainer}>
+    <Text style={styles.emptyExamBig}>
+      Belum Ada Ujian
+    </Text>
+
+    <Text style={styles.emptyExamDesc}>
+      Guru belum menambahkan soal ujian
+    </Text>
+  </View>
+
+)}
+
       </ScrollView>
     </SafeAreaView>
   );

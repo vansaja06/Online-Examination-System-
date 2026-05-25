@@ -18,6 +18,9 @@ import Footersiswa from '../Components/Footersiswa';
 import Orientation from 'react-native-orientation-locker';
 
 import { Bell, ScanLine, BookOpen } from 'lucide-react-native';
+import {
+  useFocusEffect,
+} from '@react-navigation/native';
 
 const { width } = Dimensions.get('window');
 
@@ -37,16 +40,31 @@ const getAvatarKey = (userData: any) => {
   return `avatar_siswa_${email}`;
 };
 
-const getKelasKey = (userData: any) => {
-  return `kelas_siswa_${userData?._id}`;
-};
-
 export default function Siswa({ navigation, route }: any) {
   const [kodeKelas, setKodeKelas] = useState('');
   const [kelasSaya, setKelasSaya] = useState<any[]>([]);
   const [activeBanner, setActiveBanner] = useState(0);
   const [nama, setNama] = useState('');
   const [avatar, setAvatar] = useState('');
+  const [user, setUser] = useState<any>(null);
+
+  const [hari, setHari] =
+  useState('');
+
+const [tanggal, setTanggal] =
+  useState('');
+
+const [bulanTahun, setBulanTahun] =
+  useState('');
+
+  const [totalUjian, setTotalUjian] =
+  useState(0);
+
+  const [ujianSelesai, setUjianSelesai] =
+    useState(0);
+
+  const [ujianBelumSelesai, setUjianBelumSelesai] =
+    useState(0);
 
   const [kelasProfile, setKelasProfile] = useState('');
   const [jurusanProfile, setJurusanProfile] = useState('');
@@ -61,30 +79,42 @@ export default function Siswa({ navigation, route }: any) {
     });
 
     return () => {
-      focusListener();
-      blurListener();
+      focusListener.remove();
+      blurListener.remove();
+
       Orientation.unlockAllOrientations();
     };
   }, [navigation]);
 
+  const [loadingKelas, setLoadingKelas] =
+  useState(false);
   // =========================
   // LOAD KELAS
   // =========================
 const loadKelas = async () => {
 
-  const userData = await AsyncStorage.getItem('user');
+  if (loadingKelas) return;
+
+  setLoadingKelas(true);
+
+  try {
+
+    const userData =
+      await AsyncStorage.getItem('user');
 
   console.log('USER DATA:', userData);
 
   const user = userData ? JSON.parse(userData) : null;
 
+  setUser(user);
+
   if (!user) return;
 
-  const data = await AsyncStorage.getItem(
-    getKelasKey(user),
-  );
+const res = await fetch(
+  `http://localhost:5000/api/class/siswa/${user._id}`,
+);
 
-  const list = data ? JSON.parse(data) : [];
+const list = await res.json();
 
   console.log('PARSED USER:', user);
 
@@ -121,20 +151,138 @@ const loadKelas = async () => {
       }),
     );
 
- console.log('LIST FINAL:', list);
+console.log('LIST FINAL:', list);
+
+// 🔥 LOAD STATISTIK
+await loadStatistik(
+  list,
+  user._id,
+);
 
 setKelasSaya(list);
+
+  } catch (err) {
+
+    console.log(
+      'ERROR LOAD KELAS:',
+      err,
+    );
+
+  } finally {
+
+    setLoadingKelas(false);
+
+  }
 };
 
- useEffect(() => {
-  loadKelas();
+// ======================
+// LOAD STATISTIK
+// ======================
 
-  const unsubscribe = navigation.addListener('focus', () => {
+const loadStatistik = async (
+  kelasList: any[],
+  userId: string,
+) => {
+  try {
+
+    let semuaUjian = 0;
+
+    // ======================
+    // HISTORY SEKALI SAJA
+    // ======================
+
+    const resHistory = await fetch(
+      `http://localhost:5000/api/history/siswa/${userId}`,
+    );
+
+    const historyData =
+      await resHistory.json();
+
+    const semuaSelesai =
+      historyData.length;
+
+    // ======================
+    // LOOP UJIAN
+    // ======================
+
+    for (const kelas of kelasList) {
+
+      const resUjian = await fetch(
+        `http://localhost:5000/api/exam/kelas/${kelas._id}`,
+      );
+
+      const ujianData =
+        await resUjian.json();
+
+      semuaUjian +=
+        ujianData.length;
+    }
+
+    setTotalUjian(
+      semuaUjian,
+    );
+
+    setUjianSelesai(
+      semuaSelesai,
+    );
+
+   const belumSelesai =
+  semuaUjian - semuaSelesai;
+
+setUjianBelumSelesai(
+  belumSelesai > 0
+    ? belumSelesai
+    : 0,
+);
+
+  } catch (err) {
+    console.log(err);
+  }
+};
+
+useFocusEffect(
+  React.useCallback(() => {
+
     loadKelas();
-  });
 
-  return unsubscribe;
-}, [navigation]);
+    const now = new Date();
+
+    setHari(
+      now.toLocaleDateString(
+        'id-ID',
+        {
+          weekday: 'long',
+          timeZone: 'Asia/Jakarta',
+        },
+      ),
+    );
+
+    setTanggal(
+      now.toLocaleDateString(
+        'id-ID',
+        {
+          day: 'numeric',
+          timeZone: 'Asia/Jakarta',
+        },
+      ),
+    );
+
+    setBulanTahun(
+      now.toLocaleDateString(
+        'id-ID',
+        {
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'Asia/Jakarta',
+        },
+      ),
+    );
+
+    return () => {};
+
+  }, []),
+);
+
 
   useEffect(() => {
     if (route.params?.kodeQR) {
@@ -198,26 +346,7 @@ if (!kelasBaru) {
   return;
 }
 
-const key = getKelasKey(user);
-
-console.log('KEY STORAGE:', key);
-
-const existing = await AsyncStorage.getItem(key);
-
-console.log('EXISTING:', existing);
-
-let list = existing ? JSON.parse(existing) : [];
-
-list.push(kelasBaru);
-
-await AsyncStorage.setItem(
-  key,
-  JSON.stringify(list),
-);
-
-console.log('LIST SETELAH SAVE:', list);
-
-setKelasSaya(list);
+await loadKelas();
 
 Alert.alert('Berhasil join kelas');
 
@@ -252,6 +381,8 @@ Alert.alert('Berhasil join kelas');
     desc: 'Nilai terbaik datang dari proses\nbelajar yang kamu lakukan sendiri.',
   },
 ];
+
+
 
   return (
     <View style={styles.container}>
@@ -288,37 +419,71 @@ Alert.alert('Berhasil join kelas');
       {/* ================= CARD DATE ================= */}
 
       <View style={styles.dateCard}>
-        <View style={styles.dateLeft}>
-          <Text style={styles.dateNumber}>29</Text>
 
-          <View>
-            <Text style={styles.dayText}>Senin</Text>
+  <View style={styles.dateLeft}>
 
-            <Text style={styles.monthText}>November 2027</Text>
-          </View>
-        </View>
+    <Text style={styles.dateNumber}>
+      {tanggal}
+    </Text>
 
-        <View style={styles.dateRight}>
-          <Text style={styles.scheduleNumber}>0</Text>
+    <View>
+      <Text style={styles.dayText}>
+        {hari}
+      </Text>
 
-          <Text style={styles.scheduleText}>Belum ada ujian</Text>
-        </View>
+      <Text style={styles.monthText}>
+        {bulanTahun}
+      </Text>
+    </View>
 
-        <View style={styles.bottomStats}>
-          <View style={styles.statItem}>
-            <Text style={styles.fireEmoji}>🔥</Text>
+  </View>
 
-            <Text style={styles.statText}>0 Ujian Selesai</Text>
-          </View>
+  <View style={styles.dateRight}>
 
-          <View style={styles.statItem}>
-            <Text style={styles.fireEmoji}>🔥</Text>
+    <Text style={styles.scheduleNumber}>
+  {ujianBelumSelesai > 0
+    ? ujianBelumSelesai
+    : 0}
+</Text>
 
-            <Text style={styles.statText}>0 Ujian Belum Selesai</Text>
-          </View>
-        </View>
-      </View>
+<Text style={styles.scheduleText}>
 
+  {ujianBelumSelesai > 0
+    ? 'Ada ujian'
+    : 'Belum ada ujian'}
+
+</Text>
+
+  </View>
+
+  <View style={styles.bottomStats}>
+
+    <View style={styles.statItem}>
+      <Text style={styles.fireEmoji}>
+        🔥
+      </Text>
+
+      <Text style={styles.statText}>
+        {ujianSelesai} Ujian Selesai
+      </Text>
+    </View>
+
+    <View style={styles.statItem}>
+      <Text style={styles.fireEmoji}>
+        🔥
+      </Text>
+
+      <Text style={styles.statText}>
+        {ujianBelumSelesai > 0
+          ? ujianBelumSelesai
+          : 0}{' '}
+        Ujian Belum Selesai
+      </Text>
+    </View>
+
+  </View>
+
+</View>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
@@ -481,6 +646,7 @@ Alert.alert('Berhasil join kelas');
                   onPress={() =>
                     navigation.navigate('KelasSiswa', {
                       kelas,
+                      user,
                     })
                   }
                 >
@@ -568,7 +734,10 @@ Alert.alert('Berhasil join kelas');
         )}
       </ScrollView>
 
-      <Footersiswa activeTab="home" />
+      <Footersiswa
+        activeTab="home"
+        user={user}
+      />
     </View>
   );
 }

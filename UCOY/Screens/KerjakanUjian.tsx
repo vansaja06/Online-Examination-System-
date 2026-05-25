@@ -31,7 +31,7 @@ export default function KerjakanUjian({
 }: any) {
 
 
-  const { ujian, kelas } = route.params;
+  const { ujian, kelas, user } = route.params;
 
   const [current, setCurrent] = useState(0);
 
@@ -76,41 +76,109 @@ const pilihJawaban = (
   };
 
   setJawaban(updated);
-
-  // AUTO NEXT
-  setTimeout(() => {
-    if (current < ujian.soal.length - 1) {
-      setCurrent(current + 1);
-    }
-  }, 250);
 };
 
-  const selesaiUjian = () => {
-    let benar = 0;
+  const selesaiUjian = async () => {
+  let benar = 0;
 
-    ujian.soal.forEach(
-      (item: any, index: number) => {
-        if (
-          jawaban[index] ===
-          item.jawabanBenar
-        ) {
-          benar++;
-        }
+  ujian.soal.forEach(
+    (item: any, index: number) => {
+      if (
+        jawaban[index] ===
+        item.jawabanBenar
+      ) {
+        benar++;
+      }
+    },
+  );
+
+  const nilai = Math.round(
+    (benar / ujian.soal.length) * 100,
+  );
+
+  // =========================
+  // PREDIKAT
+  // =========================
+  const predikat =
+    nilai >= 90
+      ? 'A'
+      : nilai >= 80
+      ? 'B'
+      : nilai >= 70
+      ? 'C'
+      : nilai > 0
+      ? 'D'
+      : 'F';
+
+  try {
+
+    // =========================
+    // SAVE HISTORY
+    // =========================
+    await fetch(
+      'http://localhost:5000/api/history/save',
+      {
+        method: 'POST',
+
+        headers: {
+          'Content-Type':
+            'application/json',
+        },
+
+        body: JSON.stringify({
+
+          // ID SISWA LOGIN
+          siswa: user._id,
+
+          // ID KELAS
+          kelas: kelas._id,
+
+          // ID UJIAN
+          ujianId: ujian._id,
+
+          judulUjian:
+            ujian.judul,
+
+          mapel:
+            ujian.mapel,
+
+          guru:
+            ujian?.guru?.nama,
+
+          nilai,
+
+          predikat,
+
+          tanggal:
+            ujian.tanggal,
+
+          waktu:
+            ujian.waktu,
+        }),
       },
     );
 
-    const nilai = Math.round(
-      (benar / ujian.soal.length) * 100,
+  } catch (err) {
+    console.log(
+      'ERROR SAVE HISTORY:',
+      err,
     );
+  }
 
-    navigation.replace('HasilUjian', {
+  // =========================
+  // PINDAH KE HASIL
+  // =========================
+  navigation.replace(
+    'HasilUjian',
+    {
       nilai,
       benar,
       total: ujian.soal.length,
       ujian,
       kelas,
-    });
-  };
+    },
+  );
+};
 
   return (
     <SafeAreaView style={styles.container}>

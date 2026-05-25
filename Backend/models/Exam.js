@@ -14,10 +14,12 @@ const soalSchema = new mongoose.Schema({
 
 const examSchema = new mongoose.Schema(
   {
-    kelasId: {
-      type: String,
-      required: true,
-    },
+   kelasId: {
+  type:
+    mongoose.Schema.Types.ObjectId,
+  ref: "Class",
+  required: true,
+},
 
     judul: {
       type: String,

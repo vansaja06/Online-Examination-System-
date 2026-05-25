@@ -1,67 +1,198 @@
-import React from "react";
-import { View } from "react-native";
-import { WebView } from "react-native-webview";
+import React, {
+  useEffect,
+  useState,
+} from 'react';
 
-export default function ScanQR({ navigation }: any) {
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
+
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+  useCodeScanner,
+} from 'react-native-vision-camera';
+
+import { ChevronLeft } from 'lucide-react-native';
+
+export default function ScanQR({
+  navigation,
+}: any) {
+
+  const device =
+    useCameraDevice('back');
+
+  const {
+    hasPermission,
+    requestPermission,
+  } = useCameraPermission();
+
+  const [scanned, setScanned] =
+    useState(false);
+
+  // ======================
+  // REQUEST PERMISSION
+  // ======================
+
+  useEffect(() => {
+
+    requestPermission();
+
+  }, []);
+
+  // ======================
+  // QR SCANNER
+  // ======================
+
+  const codeScanner =
+    useCodeScanner({
+      codeTypes: ['qr'],
+
+      onCodeScanned: codes => {
+
+        if (scanned) return;
+
+        const value =
+          codes[0]?.value;
+
+        if (value) {
+
+          setScanned(true);
+
+          navigation.navigate(
+            'Siswa',
+            {
+              kodeQR: value,
+            },
+          );
+        }
+      },
+    });
+
+  // ======================
+  // LOADING CAMERA
+  // ======================
+
+  if (!device || !hasPermission) {
+    return (
+      <View style={styles.center}>
+        <Text>
+          Kamera belum diizinkan
+        </Text>
+      </View>
+    );
+  }
+
   return (
-    <View style={{ flex: 1 }}>
-      <WebView
-        originWhitelist={["*"]}
-        javaScriptEnabled
-        mediaPlaybackRequiresUserAction={false}
-        allowsInlineMediaPlayback
-        source={{
-          html: `
-<!DOCTYPE html>
-<html>
-  <body style="margin:0;padding:0;">
-    <div id="reader" style="width:100%;height:100vh;"></div>
+    <View style={styles.container}>
 
-    <script src="https://unpkg.com/html5-qrcode"></script>
-    <script>
-      function startScanner() {
-        const html5QrCode = new Html5Qrcode("reader");
+      {/* CAMERA */}
 
-        html5QrCode.start(
-          { facingMode: "environment" }, // ✅ kamera belakang
-          {
-            fps: 10,
-            qrbox: 250
-          },
-          (decodedText) => {
-            // kirim ke React Native
-            window.ReactNativeWebView.postMessage(decodedText);
-
-            // stop biar ga scan berkali-kali
-            html5QrCode.stop();
-          },
-          (errorMessage) => {
-            // ignore scan error
-          }
-        ).catch(err => {
-          window.ReactNativeWebView.postMessage("ERROR:" + err);
-        });
-      }
-
-      startScanner();
-    </script>
-  </body>
-</html>
-          `,
-        }}
-        onMessage={(event) => {
-          const data = event.nativeEvent.data;
-
-          if (data.startsWith("ERROR:")) {
-            console.log("QR Error:", data);
-            return;
-          }
-
-          navigation.replace("Siswa", {
-            kodeQR: data,
-          });
-        }}
+      <Camera
+        style={StyleSheet.absoluteFill}
+        device={device}
+        isActive={true}
+        codeScanner={codeScanner}
       />
+
+      {/* HEADER */}
+
+      <View style={styles.header}>
+
+        <TouchableOpacity
+          onPress={() =>
+            navigation.goBack()
+          }
+        >
+          <ChevronLeft
+            size={32}
+            color="#fff"
+          />
+        </TouchableOpacity>
+
+        <Text style={styles.title}>
+          Scan QR
+        </Text>
+
+        <View style={{ width: 32 }} />
+
+      </View>
+
+      {/* OVERLAY */}
+
+      <View style={styles.overlay}>
+
+        <View style={styles.scanBox} />
+
+        <Text style={styles.scanText}>
+          Arahkan kamera ke QR Guru
+        </Text>
+
+      </View>
+
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+
+  container: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  header: {
+    position: 'absolute',
+
+    top: 55,
+    left: 20,
+    right: 20,
+
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+
+    zIndex: 10,
+  },
+
+  title: {
+    color: '#fff',
+    fontSize: 22,
+    fontWeight: '700',
+  },
+
+  overlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  scanBox: {
+    width: 260,
+    height: 260,
+
+    borderWidth: 4,
+    borderColor: '#C8F031',
+
+    borderRadius: 24,
+  },
+
+  scanText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+
+    marginTop: 20,
+  },
+
+});

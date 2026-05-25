@@ -22,6 +22,7 @@ import ImmersiveMode from 'react-native-immersive-mode';
 import DetailUjianSiswa from './UCOY/Screens/DetailUjianSiswa';
 import KerjakanUjian from './UCOY/Screens/KerjakanUjian';
 import HasilUjian from './UCOY/Screens/HasilUjian';
+import HistoryNilai from './UCOY/Screens/HistoryNilai';
 
 // ================= TYPES =================
 export type RootStackParamList = {
@@ -29,9 +30,14 @@ export type RootStackParamList = {
   Onboarding: undefined;
   ChooseRole: undefined;
   Guru: undefined;
-  Siswa: { kodeQR?: string } | undefined;
+  Siswa: {
+  kodeQR?: string;
+  user?: any;
+  } | undefined;
   Profileguru: undefined;
-  Profilesiswa: undefined;
+  Profilesiswa: {
+  user: any;
+  };
   formbuatkelas: undefined;
 
   // 🔥 WAJIB untuk deep link
@@ -85,6 +91,10 @@ HasilUjian: {
   total: number;
   ujian: any;
   kelas: any;
+};
+
+HistoryNilai: {
+  user: any;
 };
 
   ScanQR: undefined;
@@ -168,6 +178,10 @@ export default function App() {
         <Stack.Screen
           name="HasilUjian"
           component={HasilUjian}
+        />
+        <Stack.Screen
+          name="HistoryNilai"
+          component={HistoryNilai}
         />
       </Stack.Navigator>
     </NavigationContainer>
