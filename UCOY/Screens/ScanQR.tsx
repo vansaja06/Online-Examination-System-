@@ -1,7 +1,4 @@
-import React, {
-  useEffect,
-  useState,
-} from 'react';
+import React from 'react';
 
 import {
   View,
@@ -10,94 +7,14 @@ import {
   TouchableOpacity,
 } from 'react-native';
 
-import {
-  Camera,
-  useCameraDevice,
-  useCameraPermission,
-  useCodeScanner,
-} from 'react-native-vision-camera';
-
 import { ChevronLeft } from 'lucide-react-native';
 
 export default function ScanQR({
   navigation,
 }: any) {
 
-  const device =
-    useCameraDevice('back');
-
-  const {
-    hasPermission,
-    requestPermission,
-  } = useCameraPermission();
-
-  const [scanned, setScanned] =
-    useState(false);
-
-  // ======================
-  // REQUEST PERMISSION
-  // ======================
-
-  useEffect(() => {
-
-    requestPermission();
-
-  }, []);
-
-  // ======================
-  // QR SCANNER
-  // ======================
-
-  const codeScanner =
-    useCodeScanner({
-      codeTypes: ['qr'],
-
-      onCodeScanned: codes => {
-
-        if (scanned) return;
-
-        const value =
-          codes[0]?.value;
-
-        if (value) {
-
-          setScanned(true);
-
-          navigation.navigate(
-            'Siswa',
-            {
-              kodeQR: value,
-            },
-          );
-        }
-      },
-    });
-
-  // ======================
-  // LOADING CAMERA
-  // ======================
-
-  if (!device || !hasPermission) {
-    return (
-      <View style={styles.center}>
-        <Text>
-          Kamera belum diizinkan
-        </Text>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
-
-      {/* CAMERA */}
-
-      <Camera
-        style={StyleSheet.absoluteFill}
-        device={device}
-        isActive={true}
-        codeScanner={codeScanner}
-      />
 
       {/* HEADER */}
 
@@ -109,7 +26,7 @@ export default function ScanQR({
           }
         >
           <ChevronLeft
-            size={32}
+            size={30}
             color="#fff"
           />
         </TouchableOpacity>
@@ -118,18 +35,22 @@ export default function ScanQR({
           Scan QR
         </Text>
 
-        <View style={{ width: 32 }} />
+        <View style={{ width: 30 }} />
 
       </View>
 
-      {/* OVERLAY */}
+      {/* CONTENT */}
 
-      <View style={styles.overlay}>
+      <View style={styles.content}>
 
         <View style={styles.scanBox} />
 
-        <Text style={styles.scanText}>
-          Arahkan kamera ke QR Guru
+        <Text style={styles.text}>
+          Scanner sementara dimatikan
+        </Text>
+
+        <Text style={styles.sub}>
+          Gunakan kode kelas manual
         </Text>
 
       </View>
@@ -142,37 +63,28 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#000',
-  },
-
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: '#0F172A',
   },
 
   header: {
-    position: 'absolute',
-
-    top: 55,
-    left: 20,
-    right: 20,
+    marginTop: 55,
 
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
 
-    zIndex: 10,
+    paddingHorizontal: 20,
   },
 
   title: {
     color: '#fff',
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '700',
   },
 
-  overlay: {
+  content: {
     flex: 1,
+
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -187,12 +99,17 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
 
-  scanText: {
+  text: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 20,
+    fontWeight: '700',
 
-    marginTop: 20,
+    marginTop: 30,
+  },
+
+  sub: {
+    color: '#aaa',
+    marginTop: 10,
   },
 
 });

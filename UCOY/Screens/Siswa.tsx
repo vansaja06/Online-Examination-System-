@@ -79,11 +79,17 @@ const [bulanTahun, setBulanTahun] =
     });
 
     return () => {
-      focusListener.remove();
-      blurListener.remove();
 
-      Orientation.unlockAllOrientations();
-    };
+  if (focusListener) {
+    focusListener();
+  }
+
+  if (blurListener) {
+    blurListener();
+  }
+
+  Orientation.unlockAllOrientations();
+};
   }, [navigation]);
 
   const [loadingKelas, setLoadingKelas] =
