@@ -11,6 +11,8 @@ import {
   StatusBar,
   ScrollView,
   Dimensions,
+  Image,
+    Alert,
 } from 'react-native';
 
 import {
@@ -266,10 +268,40 @@ const pilihJawaban = (
 </View>
 
       {/* SOAL */}
+{/* SOAL */}
 
-      <Text style={styles.question}>
+<ScrollView
+  showsVerticalScrollIndicator={false}
+  contentContainerStyle={{
+    paddingBottom: 140,
+  }}
+>
+
+<Text style={styles.question}>
         {soalSekarang.pertanyaan}
       </Text>
+
+      {
+  soalSekarang.gambar ? (
+
+    <Image
+      source={{
+        uri:
+          soalSekarang.gambar,
+      }}
+
+      style={{
+        width: '100%',
+        height: 220,
+        borderRadius: 20,
+        marginTop: 20,
+      }}
+
+      resizeMode="cover"
+    />
+
+  ) : null
+}
 
       {/* PILIHAN */}
 
@@ -307,6 +339,8 @@ const pilihJawaban = (
           );
         },
       )}
+  </ScrollView>
+
 
       {/* BUTTON */}
 
@@ -324,25 +358,62 @@ const pilihJawaban = (
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.nextButton}
-          onPress={() => {
-            if (
-              current <
-              ujian.soal.length - 1
-            ) {
-              setCurrent(current + 1);
-            } else {
+  style={styles.nextButton}
+  onPress={() => {
+
+    // NEXT SOAL
+    if (
+      current <
+      ujian.soal.length - 1
+    ) {
+
+      setCurrent(current + 1);
+
+    } else {
+
+      const belumJawab =
+        ujian.soal.some(
+          (_: any, index: number) =>
+            jawaban[index] === undefined,
+        );
+
+      if (belumJawab) {
+
+        Alert.alert(
+          'Jawaban Belum Lengkap',
+          'Silakan jawab semua soal terlebih dahulu.',
+        );
+
+        return;
+      }
+
+      Alert.alert(
+        'Kirim Jawaban',
+        'Yakin ingin mengirim jawaban?',
+        [
+          {
+            text: 'Batal',
+            style: 'cancel',
+          },
+
+          {
+            text: 'Ya, Kirim',
+            onPress: () => {
               selesaiUjian();
-            }
-          }}
-        >
-          <Text style={styles.nextText}>
-            {current ===
-            ujian.soal.length - 1
-              ? 'Kirim'
-              : 'Selanjutnya'}
-          </Text>
-        </TouchableOpacity>
+            },
+          },
+        ],
+      );
+    }
+  }}
+>
+  <Text style={styles.nextText}>
+    {current ===
+    ujian.soal.length - 1
+      ? 'Kirim'
+      : 'Selanjutnya'}
+  </Text>
+</TouchableOpacity>
       </View>
     </SafeAreaView>
   );

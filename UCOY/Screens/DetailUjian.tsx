@@ -17,15 +17,61 @@ import {
   Trophy,
   CircleSlash,
 } from 'lucide-react-native';
+import { Dimensions } from 'react-native';
 
 export default function DetailUjian({ route, navigation }: any) {
   const { ujian, kelas } = route.params || {};
 
-  const rataRata = null;
-  const tertinggi = 0;
-  const terendah = 0;
+  
 
   const [currentUjian, setCurrentUjian] = React.useState(ujian);
+
+  const [stats, setStats] = React.useState<any>(null);
+  const [loadingStats, setLoadingStats] = React.useState(true);
+  const rataRata = stats?.average ?? 0;
+
+  const tertinggi = stats?.highest?.score ?? 0;
+  const namaTertinggi = stats?.highest?.name ?? '-';
+
+  const terendah = stats?.lowest?.score ?? 0;
+  const namaTerendah = stats?.lowest?.name ?? '-';
+
+  const totalSiswa = stats?.totalStudents ?? 0;
+  const screenWidth = Dimensions.get('window').width;
+
+const chartData = {
+  labels: stats?.distribution?.map((item: any) => item.range) || [],
+  datasets: [
+    {
+      data: stats?.distribution?.map((item: any) => item.count) || [],
+    },
+  ],
+};
+React.useEffect(() => {
+  fetchStatistik();
+}, []);
+
+const fetchStatistik = async () => {
+  try {
+    setLoadingStats(true);
+
+    const response = await fetch(
+      `http://localhost:5000/api/exam/statistics/${currentUjian._id}`,
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Gagal mengambil statistik');
+    }
+
+    setStats(data);
+  } catch (error: any) {
+    Alert.alert('Error', error.message);
+  } finally {
+    setLoadingStats(false);
+  }
+};
 
   const handleTutupUjian = () => {
     if (currentUjian?.ditutup) {
@@ -109,24 +155,28 @@ export default function DetailUjian({ route, navigation }: any) {
     });
   };
 
-  const StatCard = ({ title, value, icon, backgroundColor }: any) => (
-    <View style={[styles.statCard, { backgroundColor }]}>
-      <View style={styles.statHeader}>
-        {icon}
-        <Text style={styles.statTitle}>{title}</Text>
-      </View>
-
-      <Text
-        style={[
-          styles.statValue,
-          value === 'Tidak tersedia' && styles.statUnavailable,
-        ]}
-        numberOfLines={1}
-      >
-        {value}
-      </Text>
+const StatCard = ({
+  title,
+  value,
+  subtitle,
+  icon,
+  backgroundColor,
+}: any) => (
+  <View style={[styles.statCard, { backgroundColor }]}>
+    <View style={styles.statHeader}>
+      {icon}
+      <Text style={styles.statTitle}>{title}</Text>
     </View>
-  );
+
+    <Text style={styles.statValue}>
+      {value}
+    </Text>
+
+    <Text style={styles.statSubtitle}>
+      {subtitle}
+    </Text>
+  </View>
+);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -156,7 +206,8 @@ export default function DetailUjian({ route, navigation }: any) {
         <View style={styles.statsContainer}>
           <StatCard
             title="Rata-rata"
-            value={rataRata ?? 'Tidak tersedia'}
+            value={rataRata}
+            subtitle={`${totalSiswa} Siswa`}
             backgroundColor="#A5A7F0"
             icon={<TrendingUp size={14} color="#FFFFFF" />}
           />
@@ -164,6 +215,7 @@ export default function DetailUjian({ route, navigation }: any) {
           <StatCard
             title="Tertinggi"
             value={tertinggi}
+            subtitle={namaTertinggi}
             backgroundColor="#6466D8"
             icon={<Trophy size={14} color="#FFFFFF" />}
           />
@@ -171,6 +223,7 @@ export default function DetailUjian({ route, navigation }: any) {
           <StatCard
             title="Terendah"
             value={terendah}
+            subtitle={namaTerendah}
             backgroundColor="#211D9F"
             icon={<CircleSlash size={14} color="#FFFFFF" />}
           />
@@ -185,19 +238,48 @@ export default function DetailUjian({ route, navigation }: any) {
             <Text style={styles.summaryTitle}>Ringkasan Nilai</Text>
           </View>
 
-          <View style={styles.emptyContainer}>
-            <BarChart3 size={88} color="#D8D8D8" strokeWidth={1.5} />
+        <View style={{ alignItems: 'center' }}>
+            <View style={styles.chartWrapper}>
 
-            <Text style={styles.emptyTitle}>Grafik belum tersedia</Text>
+              {/* garis horizontal */}
+              {[0, 2, 4, 6, 8, 10, 12, 14, 16]
+                .reverse()
+                .map((num) => (
+                <View key={num} style={styles.chartRow}>
+                  <Text style={styles.yAxisLabel}>{num}</Text>
 
-            <Text style={styles.emptySubtitle}>
-              Distribusi nilai akan ditampilkan setelah siswa memulai ujian.
-            </Text>
+                  <View style={styles.chartLine} />
+                </View>
+              ))}
+
+              {/* batang */}
+              <View style={styles.barContainer}>
+                {stats?.distribution?.map((item: any, index: number) => (
+                  <View key={index} style={styles.barItem}>
+
+                    <View
+                      style={[
+                        styles.bar,
+                        {
+                          height: item.count * 28,
+                        },
+                      ]}
+                    />
+
+                    <Text style={styles.barLabel}>
+                      {item.range}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
           </View>
 
           <View style={styles.noteBox}>
             <Text style={styles.noteText}>
-              Catatan: Data ini akan ditampilkan jika siswa telah mengerjakan.
+              Catatan: Data ini adalah nilai sementara dari {totalSiswa} siswa
+              yang telah mengerjakan. Statistik nilai akhir akan tersedia
+              setelah semua siswa selesai mengerjakan.
             </Text>
           </View>
         </View>
@@ -362,6 +444,62 @@ const styles = StyleSheet.create({
     color: '#111827',
   },
 
+  chartWrapper: {
+  marginTop: 10,
+  height: 320,
+  justifyContent: 'flex-end',
+  alignSelf: 'center',
+  width: '100%',
+},
+
+chartRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginBottom: 18,
+},
+
+yAxisLabel: {
+  width: 24,
+  fontSize: 12,
+  color: '#6B7280',
+},
+
+chartLine: {
+  flex: 1,
+  borderStyle: 'dashed',
+  borderWidth: 1,
+  borderColor: '#D1D5DB',
+},
+
+barContainer: {
+  position: 'absolute',
+  bottom: 0,
+  left: 40,
+  right: 10,
+
+  flexDirection: 'row',
+  justifyContent: 'space-evenly',
+  alignItems: 'flex-end',
+},
+
+barItem: {
+  alignItems: 'center',
+  flex: 1,
+},
+
+bar: {
+  width: 46,
+  backgroundColor: '#5D5CDE',
+  borderTopLeftRadius: 14,
+  borderTopRightRadius: 14,
+},
+
+barLabel: {
+  marginTop: 10,
+  fontSize: 12,
+  color: '#111827',
+  fontWeight: '500',
+},
   emptyContainer: {
     alignItems: 'center',
     paddingVertical: 24,
@@ -396,6 +534,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
   },
+
+  statSubtitle: {
+  color: '#FFFFFF',
+  fontSize: 12,
+  marginTop: 4,
+},
 
   bottomContainer: {
     position: 'absolute',

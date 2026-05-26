@@ -3,12 +3,11 @@ import mongoose from 'mongoose';
 const soalSchema = new mongoose.Schema({
   pertanyaan: String,
 
+  // URL gambar
+  gambar: String,
+
   pilihan: [String],
 
-  // 0=A
-  // 1=B
-  // 2=C
-  // dst
   jawabanBenar: Number,
 });
 

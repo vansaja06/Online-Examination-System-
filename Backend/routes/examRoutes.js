@@ -7,6 +7,7 @@ import {
   getExamByClass,
   closeExam,
   deleteExam,
+  getExamStatistics,
 } from '../controllers/examController.js';
 
 router.post(
@@ -27,6 +28,11 @@ router.put(
 router.delete(
   '/delete/:id',
   deleteExam,
+);
+
+router.get(
+  '/statistics/:examId',
+  getExamStatistics,
 );
 
 export default router;

@@ -8,13 +8,18 @@ SafeAreaView,
 ScrollView,
 Alert,
 TextInput,
-  KeyboardAvoidingView,
+KeyboardAvoidingView,
 Platform,
+Image,
+PermissionsAndroid,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../App';
-import { Image, Check } from 'lucide-react-native';
+import { Image as ImageIcon, Check, ImagesIcon } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  launchImageLibrary,
+} from 'react-native-image-picker';
 import axios from 'axios';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BuatSoalDetail'>;
@@ -31,10 +36,121 @@ const soalArray = Array.from({ length: jumlahSoal });
 const [soalData, setSoalData] = useState(
   Array.from({ length: jumlahSoal }, () => ({
     pertanyaan: '',
-    pilihan: ['', '', '', '', ''],
-    jawabanBenar: null as number | null,
+
+    gambar: '',
+
+    pilihan: [
+      '',
+      '',
+      '',
+      '',
+      '',
+    ],
+
+    jawabanBenar:
+      null as number | null,
   })),
 );
+
+const pilihGambar = async () => {
+
+  try {
+
+    const granted =
+      await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS
+          .READ_MEDIA_IMAGES,
+      );
+
+    console.log(
+      'PERMISSION:',
+      granted,
+    );
+
+    const result =
+      await launchImageLibrary({
+        mediaType: 'photo',
+      });
+
+    console.log(
+      'RESULT:',
+      result,
+    );
+
+    if (
+      result.assets &&
+      result.assets[0]
+    ) {
+
+     const image =
+  result.assets[0];
+
+console.log(
+  'IMAGE:',
+  image,
+);
+
+const formData =
+  new FormData();
+
+formData.append(
+  'image',
+  {
+    uri: image.uri,
+    type: image.type,
+    name:
+      image.fileName,
+  } as any,
+);
+
+const response =
+  await axios.post(
+    'http://localhost:5000/api/upload/image',
+    formData,
+    {
+      headers: {
+        'Content-Type':
+          'multipart/form-data',
+      },
+    },
+  );
+
+console.log(
+  'UPLOAD:',
+  response.data,
+);
+
+Alert.alert(
+  'UPLOAD BERHASIL',
+  JSON.stringify(
+    response.data,
+  ),
+);
+
+const newData =
+  [...soalData];
+
+newData[currentSoal]
+  .gambar =
+    response.data.imageUrl;
+
+setSoalData(newData);
+
+    }
+
+  } catch (err) {
+
+   console.log(
+  'ERROR PICK IMAGE:',
+      err,
+    );
+
+    Alert.alert(
+      'ERROR',
+      JSON.stringify(err),
+    );
+  }
+};
 
 return (
 <SafeAreaView style={styles.container}>
@@ -111,11 +227,33 @@ contentContainerStyle={{
         textAlignVertical="top"
       />
 
-      <TouchableOpacity>
+      <TouchableOpacity onPress={pilihGambar}>
         <Text style={{ marginTop: 10, color: '#1D1A9B', fontWeight: '500' }}>
-          <Image color={'#1D1A9B'} size={15} /> Posting Gambar (Opsional)
+          <ImagesIcon color={'#1D1A9B'} size={15} /> Posting Gambar (Opsional)
         </Text>
       </TouchableOpacity>
+
+      {
+  soalData[currentSoal]
+    .gambar ? (
+
+    <Image
+      source={{
+        uri:
+  soalData[currentSoal]
+    .gambar,
+      }}
+
+      style={{
+        width: '100%',
+        height: 200,
+        borderRadius: 16,
+        marginTop: 14,
+      }}
+    />
+
+  ) : null
+}
 
       <Text style={{ marginTop: 15 }}>Pilihan Jawaban</Text>
 

@@ -21,35 +21,50 @@ export const saveHistory = async (
       waktu,
     } = req.body;
 
-    const sudahAda =
-      await History.findOne({
-        siswa,
-        ujianId,
-      });
+    // cek apakah history sudah ada
+    const existing = await History.findOne({
+      siswa,
+      ujianId,
+    });
 
-    if (sudahAda) {
-      return res.status(400).json({
-        message:
-          'Ujian sudah dikerjakan',
-      });
+    // kalau sudah ada -> update
+    if (existing) {
+
+      existing.nilai = nilai;
+      existing.predikat = predikat;
+      existing.tanggal = tanggal;
+      existing.waktu = waktu;
+
+      // status selesai
+      existing.status = 'selesai';
+
+      await existing.save();
+
+      return res.json(existing);
     }
 
-    const history =
-      await History.create({
-        siswa,
-        kelas,
-        ujianId,
-        judulUjian,
-        mapel,
-        guru,
-        nilai,
-        predikat,
-        tanggal,
-        waktu,
-      });
+    // kalau belum ada -> langsung create selesai
+    const history = await History.create({
+      siswa,
+      kelas,
+      ujianId,
+      judulUjian,
+      mapel,
+      guru,
+      nilai,
+      predikat,
+      tanggal,
+      waktu,
+
+      // LANGSUNG selesai
+      status: 'selesai',
+    });
 
     res.json(history);
+
   } catch (err) {
+    console.log(err);
+
     res.status(500).json({
       message: err.message,
     });

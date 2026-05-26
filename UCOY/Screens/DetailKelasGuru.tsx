@@ -20,6 +20,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import QRCode from 'react-native-qrcode-svg';
 import Orientation from 'react-native-orientation-locker';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 export default function KelolaKelas({ navigation, route }: any) {
   const { kelas } = route.params || {};
@@ -101,9 +102,14 @@ export default function KelolaKelas({ navigation, route }: any) {
   // ===============================
   // SALIN KODE
   // ===============================
-  const salinKode = () => {
-    Alert.alert('Kode tersalin', `Kode ${kodeKelas} telah disalin`);
-  };
+ const salinKode = () => {
+  Clipboard.setString(kodeKelas);
+
+  Alert.alert(
+    'Berhasil',
+    `Kode ${kodeKelas} berhasil disalin`,
+  );
+};
 
   // ===============================
   // DELETE KELAS
@@ -306,18 +312,27 @@ export default function KelolaKelas({ navigation, route }: any) {
             <>
               <Text style={styles.sectionTitle}>Soal Ujian</Text>
 
-              {ujianList.map((item: any, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={styles.card}
-                  activeOpacity={0.8}
-                  onPress={() => {
-                    navigation.navigate('DetailUjian', {
-                      ujian: item,
-                      kelas,
-                    });
-                  }}
-                >
+{ujianList.map((item: any, index) => {
+
+  const totalSiswa = kelas?.siswa?.length || 0;
+
+  const selesai = item.selesai || 0;
+  const mengerjakan = item.dikerjakan || 0;
+
+  const belum = totalSiswa - selesai - mengerjakan;
+
+  return (
+    <TouchableOpacity
+      key={index}
+      style={styles.card}
+      activeOpacity={0.8}
+      onPress={() => {
+        navigation.navigate('DetailUjian', {
+          ujian: item,
+          kelas,
+        });
+      }}
+    >
                   {/* HEADER */}
                   <View style={styles.cardHeader}>
 
@@ -326,16 +341,16 @@ export default function KelolaKelas({ navigation, route }: any) {
 
                     <TouchableOpacity
                       onPress={() => {
-  if (!item.ditutup) {
-    Alert.alert(
-      'Ujian masih aktif',
-      'Ujian wajib ditutup dulu dari halaman Detail Ujian sebelum bisa dihapus.',
-    );
-    return;
-  }
+                        if (!item.ditutup) {
+                          Alert.alert(
+                            'Ujian masih aktif',
+                            'Ujian wajib ditutup dulu dari halaman Detail Ujian sebelum bisa dihapus.',
+                          );
+                          return;
+                        }
 
-  Alert.alert(
-    'Hapus Ujian',
+                        Alert.alert(
+                          'Hapus Ujian',
                           'Yakin ingin menghapus ujian ini?',
                           [
                             {
@@ -350,7 +365,7 @@ export default function KelolaKelas({ navigation, route }: any) {
                               onPress: async () => {
                                 try {
                                   await fetch(
-                                    `http://10.0.2.2:5000/api/exam/delete/${item._id}`,
+                                    `http://localhost:5000/api/exam/delete/${item._id}`,
                                     {
                                       method: 'DELETE',
                                     },
@@ -377,10 +392,10 @@ export default function KelolaKelas({ navigation, route }: any) {
                   </View>
 
                   {item.ditutup && (
-  <View style={styles.closedBadge}>
-    <Text style={styles.closedBadgeText}>Ujian Ditutup</Text>
-  </View>
-)}
+                    <View style={styles.closedBadge}>
+                      <Text style={styles.closedBadgeText}>Ujian Ditutup</Text>
+                    </View>
+                  )}
 
                   {/* INFO */}
                   <Text style={styles.cardSub}>
@@ -388,16 +403,16 @@ export default function KelolaKelas({ navigation, route }: any) {
                     Menit
                   </Text>
 
-                  {/* PROGRESS */}
+                {/* PROGRESS */}
                   <View style={styles.progressBg}>
                     <View
                       style={[
                         styles.progressFill,
                         {
                           width: `${
-                            kelas.siswa.length === 0
+                            totalSiswa === 0
                               ? 0
-                              : (item.selesai / kelas.siswa.length) * 100
+                              : (selesai / totalSiswa) * 100
                           }%`,
                         },
                       ]}
@@ -407,19 +422,21 @@ export default function KelolaKelas({ navigation, route }: any) {
                   {/* STATUS */}
                   <View style={styles.statusRow}>
                     <Text style={styles.statusSelesai}>
-                      {item.selesai} Selesai
+                      {selesai} Selesai
                     </Text>
 
                     <Text style={styles.statusKerja}>
-                      {item.dikerjakan} Mengerjakan
+                      {mengerjakan} Mengerjakan
                     </Text>
 
                     <Text style={styles.statusBelum}>
-                      {kelas.siswa.length - item.selesai} Belum
+                      {belum < 0 ? 0 : belum} Belum
                     </Text>
                   </View>
-                </TouchableOpacity>
-              ))}
+
+                      </TouchableOpacity>
+                    );
+                  })}
 
               <TouchableOpacity
                 style={styles.createButton}

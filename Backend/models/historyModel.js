@@ -35,6 +35,12 @@ const historySchema = new mongoose.Schema(
     tanggal: String,
 
     waktu: String,
+
+    status: {
+    type: String,
+    enum: ['mengerjakan', 'selesai'],
+    default: 'mengerjakan',
+  },
   },
   {
     timestamps: true,

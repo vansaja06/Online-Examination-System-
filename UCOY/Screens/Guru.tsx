@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
 
   ellips: {
     position: 'absolute',
-    top: 80,
+    top: 70,
     right: 20,
     zIndex: 10,
   },

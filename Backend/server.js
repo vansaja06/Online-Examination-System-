@@ -11,6 +11,8 @@ import userRoutes from "./routes/authRoutes.js";
 import classRoutes from "./routes/classRoutes.js";
 import examRoutes from "./routes/examRoutes.js";
 import historyRoutes from "./routes/historyRoutes.js";
+import uploadRoutes
+from './routes/uploadRoutes.js';
 dotenv.config();
 
 const app = express();
@@ -33,6 +35,15 @@ app.use("/api/users", userRoutes);
 app.use("/api/class", classRoutes);
 app.use("/api/exam", examRoutes);
 app.use("/api/history", historyRoutes);
+app.use(
+  '/api/upload',
+  uploadRoutes,
+);
+app.use(
+  express.urlencoded({
+    extended: true,
+  }),
+);
 
 // DB
 mongoose
