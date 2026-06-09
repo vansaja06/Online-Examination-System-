@@ -111,7 +111,7 @@ export default function DetailUjianSiswa({
 
         {/* RULE */}
 
-        <Text style={styles.ruleTitle}>z
+        <Text style={styles.ruleTitle}>
           Aturan Mengerjakan
         </Text>
 

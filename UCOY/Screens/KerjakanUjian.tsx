@@ -193,10 +193,28 @@ const pilihJawaban = (
 
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+  onPress={() => {
+    Alert.alert(
+      'Keluar Ujian',
+      'Jika keluar dari ujian, waktu dan semua jawaban akan direset. Yakin ingin keluar?',
+      [
+        {
+          text: 'Batal',
+          style: 'cancel',
+        },
+       {
+          text: 'Ya, Keluar',
+          style: 'destructive',
+          onPress: () => {
+            navigation.goBack();
+          },
+        },
+              ],
+            );
+          }}
         >
-          <X size={32} color="#000" />
-        </TouchableOpacity>
+  <X size={32} color="#000" />
+</TouchableOpacity>
 
         <Text style={styles.title}>
           Soal Ujian
@@ -432,16 +450,13 @@ header: {
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-between',
-  position: 'relative',
+},
+
+headerSide: {
+  width: 40,
 },
 
   title: {
-  position: 'absolute',
-  left: 0,
-  right: 0,
-
-  textAlign: 'center',
-
   fontSize: 22,
   fontWeight: '700',
   color: '#000',

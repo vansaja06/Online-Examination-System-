@@ -201,7 +201,6 @@ export const verifyResetToken = async (req, res) => {
     console.log('DB TOKEN:', user.resetPasswordToken);
     console.log('HASHED TOKEN:', hashedToken);
 
-    // 🔥 VALIDASI MANUAL (LEBIH AMAN)
     if (user.resetPasswordToken !== hashedToken) {
       return res.status(400).json({ message: 'Kode salah' });
     }
