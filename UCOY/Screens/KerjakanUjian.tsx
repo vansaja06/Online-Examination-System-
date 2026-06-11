@@ -1,7 +1,4 @@
-import React, {
-  useEffect,
-  useState,
-} from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   View,
@@ -12,37 +9,23 @@ import {
   ScrollView,
   Dimensions,
   Image,
-    Alert,
+  Alert,
 } from 'react-native';
 
-import {
-  SafeAreaView,
-} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  X,
-  Timer,
-} from 'lucide-react-native';
+import { X, Timer } from 'lucide-react-native';
 
-  const { width, height } =
-  Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
-export default function KerjakanUjian({
-  navigation,
-  route,
-}: any) {
-
-
+export default function KerjakanUjian({ navigation, route }: any) {
   const { ujian, kelas, user } = route.params;
 
   const [current, setCurrent] = useState(0);
 
-  const [jawaban, setJawaban] =
-    useState<any>({});
+  const [jawaban, setJawaban] = useState<any>({});
 
-  const [timer, setTimer] = useState(
-    ujian.durasi * 60,
-  );
+  const [timer, setTimer] = useState(ujian.durasi * 60);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -66,69 +49,54 @@ export default function KerjakanUjian({
 
   const detik = timer % 60;
 
-  const soalSekarang =
-    ujian.soal[current];
+  const soalSekarang = ujian.soal[current];
 
-const pilihJawaban = (
-  indexPilihan: number,
-) => {
-  const updated = {
-    ...jawaban,
-    [current]: indexPilihan,
+  const pilihJawaban = (indexPilihan: number) => {
+    const updated = {
+      ...jawaban,
+      [current]: indexPilihan,
+    };
+
+    setJawaban(updated);
   };
 
-  setJawaban(updated);
-};
-
   const selesaiUjian = async () => {
-  let benar = 0;
+    let benar = 0;
 
-  ujian.soal.forEach(
-    (item: any, index: number) => {
-      if (
-        jawaban[index] ===
-        item.jawabanBenar
-      ) {
+    ujian.soal.forEach((item: any, index: number) => {
+      if (jawaban[index] === item.jawabanBenar) {
         benar++;
       }
-    },
-  );
+    });
 
-  const nilai = Math.round(
-    (benar / ujian.soal.length) * 100,
-  );
-
-  // =========================
-  // PREDIKAT
-  // =========================
-  const predikat =
-    nilai >= 90
-      ? 'A'
-      : nilai >= 80
-      ? 'B'
-      : nilai >= 70
-      ? 'C'
-      : nilai > 0
-      ? 'D'
-      : 'F';
-
-  try {
+    const nilai = Math.round((benar / ujian.soal.length) * 100);
 
     // =========================
-    // SAVE HISTORY
+    // PREDIKAT
     // =========================
-    await fetch(
-      'http://localhost:5000/api/history/save',
-      {
+    const predikat =
+      nilai >= 90
+        ? 'A'
+        : nilai >= 80
+        ? 'B'
+        : nilai >= 70
+        ? 'C'
+        : nilai > 0
+        ? 'D'
+        : 'F';
+
+    try {
+      // =========================
+      // SAVE HISTORY
+      // =========================
+      await fetch('http://localhost:5000/api/history/save', {
         method: 'POST',
 
         headers: {
-          'Content-Type':
-            'application/json',
+          'Content-Type': 'application/json',
         },
 
         body: JSON.stringify({
-
           // ID SISWA LOGIN
           siswa: user._id,
 
@@ -138,207 +106,156 @@ const pilihJawaban = (
           // ID UJIAN
           ujianId: ujian._id,
 
-          judulUjian:
-            ujian.judul,
+          judulUjian: ujian.judul,
 
-          mapel:
-            ujian.mapel,
+          mapel: ujian.mapel,
 
-          guru:
-            ujian?.guru?.nama,
+          guru: ujian?.guru?.nama,
 
           nilai,
 
           predikat,
 
-          tanggal:
-            ujian.tanggal,
+          tanggal: ujian.tanggal,
 
-          waktu:
-            ujian.waktu,
+          waktu: ujian.waktu,
         }),
-      },
-    );
+      });
+    } catch (err) {
+      console.log('ERROR SAVE HISTORY:', err);
+    }
 
-  } catch (err) {
-    console.log(
-      'ERROR SAVE HISTORY:',
-      err,
-    );
-  }
-
-  // =========================
-  // PINDAH KE HASIL
-  // =========================
-  navigation.replace(
-    'HasilUjian',
-    {
+    // =========================
+    // PINDAH KE HASIL
+    // =========================
+    navigation.replace('HasilUjian', {
       nilai,
       benar,
       total: ujian.soal.length,
       ujian,
       kelas,
-    },
-  );
-};
+    });
+  };
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#fff"
-      />
+      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
       {/* HEADER */}
 
       <View style={styles.header}>
         <TouchableOpacity
-  onPress={() => {
-    Alert.alert(
-      'Keluar Ujian',
-      'Jika keluar dari ujian, waktu dan semua jawaban akan direset. Yakin ingin keluar?',
-      [
-        {
-          text: 'Batal',
-          style: 'cancel',
-        },
-       {
-          text: 'Ya, Keluar',
-          style: 'destructive',
-          onPress: () => {
-            navigation.goBack();
-          },
-        },
+          onPress={() => {
+            Alert.alert(
+              'Keluar Ujian',
+              'Jika keluar dari ujian, waktu dan semua jawaban akan direset. Yakin ingin keluar?',
+              [
+                {
+                  text: 'Batal',
+                  style: 'cancel',
+                },
+                {
+                  text: 'Ya, Keluar',
+                  style: 'destructive',
+                  onPress: () => {
+                    navigation.goBack();
+                  },
+                },
               ],
             );
           }}
         >
-  <X size={32} color="#000" />
-</TouchableOpacity>
+          <X size={32} color="#000" />
+        </TouchableOpacity>
 
-        <Text style={styles.title}>
-          Soal Ujian
-        </Text>
+        <Text style={styles.title}>Soal Ujian</Text>
 
         <View style={styles.timerBox}>
           <Timer size={18} color="#fff" />
 
           <Text style={styles.timerText}>
-            {menit}:
-            {detik < 10
-              ? `0${detik}`
-              : detik}
+            {menit}:{detik < 10 ? `0${detik}` : detik}
           </Text>
         </View>
       </View>
 
       {/* NOMOR */}
 
-     <View style={styles.nomorWrapper}>
-  <ScrollView
-    horizontal
-    showsHorizontalScrollIndicator={false}
-  >
-    {ujian.soal.map(
-  (_: any, index: number) => {
+      <View style={styles.nomorWrapper}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {ujian.soal.map((_: any, index: number) => {
+            const sudahJawab = jawaban[index] !== undefined;
 
-    const sudahJawab =
-      jawaban[index] !== undefined;
+            return (
+              <TouchableOpacity
+                key={index}
+                onPress={() => setCurrent(index)}
+                style={[
+                  styles.numberCircle,
 
-    return (
-      <TouchableOpacity
-        key={index}
-        onPress={() => setCurrent(index)}
-        style={[
-          styles.numberCircle,
+                  current === index && styles.numberCircleActive,
 
-          current === index &&
-            styles.numberCircleActive,
+                  sudahJawab && {
+                    backgroundColor: '#B7E117',
+                    borderColor: '#B7E117',
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.numberText,
 
-          sudahJawab && {
-            backgroundColor: '#B7E117',
-            borderColor: '#B7E117',
-          },
-        ]}
-      >
-        <Text
-          style={[
-            styles.numberText,
+                    (current === index || sudahJawab) && {
+                      color: '#fff',
+                    },
+                  ]}
+                >
+                  {String(index + 1).padStart(2, '0')}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
 
-            (current === index ||
-              sudahJawab) && {
-              color: '#fff',
-            },
-          ]}
-        >
-          {String(index + 1).padStart(
-            2,
-            '0',
-          )}
-        </Text>
-      </TouchableOpacity>
-    );
-  },
-)}
-  </ScrollView>
-
-  <View style={styles.line} />
-</View>
+        <View style={styles.line} />
+      </View>
 
       {/* SOAL */}
-{/* SOAL */}
+      {/* SOAL */}
 
-<ScrollView
-  showsVerticalScrollIndicator={false}
-  contentContainerStyle={{
-    paddingBottom: 140,
-  }}
->
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingBottom: 140,
+        }}
+      >
+        <Text style={styles.question}>{soalSekarang.pertanyaan}</Text>
 
-<Text style={styles.question}>
-        {soalSekarang.pertanyaan}
-      </Text>
+        {soalSekarang.gambar ? (
+          <Image
+            source={{
+              uri: soalSekarang.gambar,
+            }}
+            style={{
+              width: '100%',
+              height: 220,
+              borderRadius: 20,
+              marginTop: 20,
+            }}
+            resizeMode="cover"
+          />
+        ) : null}
 
-      {
-  soalSekarang.gambar ? (
+        {/* PILIHAN */}
 
-    <Image
-      source={{
-        uri:
-          soalSekarang.gambar,
-      }}
-
-      style={{
-        width: '100%',
-        height: 220,
-        borderRadius: 20,
-        marginTop: 20,
-      }}
-
-      resizeMode="cover"
-    />
-
-  ) : null
-}
-
-      {/* PILIHAN */}
-
-      {soalSekarang.pilihan.map(
-        (item: string, index: number) => {
-          const selected =
-            jawaban[current] === index;
+        {soalSekarang.pilihan.map((item: string, index: number) => {
+          const selected = jawaban[current] === index;
 
           return (
             <TouchableOpacity
               key={index}
-              style={[
-                styles.option,
-                selected &&
-                  styles.selected,
-              ]}
-              onPress={() =>
-                pilihJawaban(index)
-              }
+              style={[styles.option, selected && styles.selected]}
+              onPress={() => pilihJawaban(index)}
             >
               <Text
                 style={[
@@ -348,17 +265,12 @@ const pilihJawaban = (
                   },
                 ]}
               >
-                {String.fromCharCode(
-                  65 + index,
-                )}
-                . {item}
+                {String.fromCharCode(65 + index)}. {item}
               </Text>
             </TouchableOpacity>
           );
-        },
-      )}
-  </ScrollView>
-
+        })}
+      </ScrollView>
 
       {/* BUTTON */}
 
@@ -366,111 +278,90 @@ const pilihJawaban = (
         <TouchableOpacity
           style={styles.prevButton}
           disabled={current === 0}
-          onPress={() =>
-            setCurrent(current - 1)
-          }
+          onPress={() => setCurrent(current - 1)}
         >
-          <Text style={styles.prevText}>
-            Sebelumnya
-          </Text>
+          <Text style={styles.prevText}>Sebelumnya</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-  style={styles.nextButton}
-  onPress={() => {
+          style={styles.nextButton}
+          onPress={() => {
+            // NEXT SOAL
+            if (current < ujian.soal.length - 1) {
+              setCurrent(current + 1);
+            } else {
+              const belumJawab = ujian.soal.some(
+                (_: any, index: number) => jawaban[index] === undefined,
+              );
 
-    // NEXT SOAL
-    if (
-      current <
-      ujian.soal.length - 1
-    ) {
+              if (belumJawab) {
+                Alert.alert(
+                  'Jawaban Belum Lengkap',
+                  'Silakan jawab semua soal terlebih dahulu.',
+                );
 
-      setCurrent(current + 1);
+                return;
+              }
 
-    } else {
+              Alert.alert('Kirim Jawaban', 'Yakin ingin mengirim jawaban?', [
+                {
+                  text: 'Batal',
+                  style: 'cancel',
+                },
 
-      const belumJawab =
-        ujian.soal.some(
-          (_: any, index: number) =>
-            jawaban[index] === undefined,
-        );
-
-      if (belumJawab) {
-
-        Alert.alert(
-          'Jawaban Belum Lengkap',
-          'Silakan jawab semua soal terlebih dahulu.',
-        );
-
-        return;
-      }
-
-      Alert.alert(
-        'Kirim Jawaban',
-        'Yakin ingin mengirim jawaban?',
-        [
-          {
-            text: 'Batal',
-            style: 'cancel',
-          },
-
-          {
-            text: 'Ya, Kirim',
-            onPress: () => {
-              selesaiUjian();
-            },
-          },
-        ],
-      );
-    }
-  }}
->
-  <Text style={styles.nextText}>
-    {current ===
-    ujian.soal.length - 1
-      ? 'Kirim'
-      : 'Selanjutnya'}
-  </Text>
-</TouchableOpacity>
+                {
+                  text: 'Ya, Kirim',
+                  onPress: () => {
+                    selesaiUjian();
+                  },
+                },
+              ]);
+            }
+          }}
+        >
+          <Text style={styles.nextText}>
+            {current === ujian.soal.length - 1 ? 'Kirim' : 'Selanjutnya'}
+          </Text>
+        </TouchableOpacity>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
- container: {
-  flex: 1,
-  backgroundColor: '#fff',
-  paddingHorizontal: 20,
-  paddingTop: 10,
-},
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    paddingHorizontal: 20,
+    paddingTop: 10,
+  },
 
-header: {
-  marginTop: 4,
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-},
+  header: {
+    marginTop: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
 
-headerSide: {
-  width: 40,
-},
+  headerSide: {
+    width: 40,
+  },
 
   title: {
-  fontSize: 22,
-  fontWeight: '700',
-  color: '#000',
-},
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#000',
+  },
 
-timerBox: {
-  backgroundColor: '#241FAF',
-  flexDirection: 'row',
-  alignItems: 'center',
-  paddingHorizontal: 14,
-  paddingTop: 4,
-  height: 44,
-  borderRadius: 12,
-},
+  timerBox: {
+    backgroundColor: '#241FAF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingTop: 4,
+    height: 44,
+    borderRadius: 12,
+  },
 
   timerText: {
     color: '#fff',
@@ -500,7 +391,7 @@ timerBox: {
   },
 
   question: {
-    marginTop: 24,  
+    marginTop: 24,
     fontSize: width * 0.07,
     lineHeight: 42,
     color: '#111',
@@ -508,70 +399,70 @@ timerBox: {
   },
 
   option: {
-  borderWidth: 1,
-  borderColor: '#E7E1F8',
-  borderRadius: 22,
-  paddingVertical: height * 0.025,
-  paddingHorizontal: 18,
-  marginTop: 18,
-},
+    borderWidth: 1,
+    borderColor: '#E7E1F8',
+    borderRadius: 22,
+    paddingVertical: height * 0.025,
+    paddingHorizontal: 18,
+    marginTop: 18,
+  },
 
- selected: {
-  backgroundColor: '#241FAF',
-  borderColor: '#241FAF',
-},
+  selected: {
+    backgroundColor: '#241FAF',
+    borderColor: '#241FAF',
+  },
 
   optionText: {
-  fontSize: 17,
-  color: '#111',
-  fontWeight: '500',
-},
+    fontSize: 17,
+    color: '#111',
+    fontWeight: '500',
+  },
 
   buttonRow: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  marginTop: 'auto',
-  marginBottom: 42,
-},
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 'auto',
+    marginBottom: 42,
+  },
 
-prevButton: {
-  width: '38%',
-  height: 58,
-  borderRadius: 18,
-  borderWidth: 1.5,
-  borderColor: '#B7E117',
-  justifyContent: 'center',
-  alignItems: 'center',
-},
+  prevButton: {
+    width: '38%',
+    height: 58,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: '#B7E117',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 
-nextButton: {
-  width: '56%',
-  height: 58,
-  borderRadius: 18,
-  backgroundColor: '#B7E117',
-  justifyContent: 'center',
-  alignItems: 'center',
-},
+  nextButton: {
+    width: '56%',
+    height: 58,
+    borderRadius: 18,
+    backgroundColor: '#B7E117',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 
-prevText: {
-  color: '#B7E117',
-  fontWeight: '700',
-  fontSize: 18,
-},
+  prevText: {
+    color: '#B7E117',
+    fontWeight: '700',
+    fontSize: 18,
+  },
 
-nextText: {
-  color: '#fff',
-  fontWeight: '700',
-  fontSize: 18,
-},
+  nextText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 18,
+  },
 
   nomorWrapper: {
-  marginTop: 24,
-},
+    marginTop: 24,
+  },
 
-line: {
-  height: 1,
-  backgroundColor: '#E7E1F8',
-  marginTop: 16,
-},
+  line: {
+    height: 1,
+    backgroundColor: '#E7E1F8',
+    marginTop: 16,
+  },
 });

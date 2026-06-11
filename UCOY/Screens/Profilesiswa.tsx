@@ -13,24 +13,19 @@ import { ChevronLeft, Bell, User } from 'lucide-react-native';
 import Orientation from 'react-native-orientation-locker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Footersiswa from '../Components/Footersiswa';
-import {
-  useFocusEffect,
-} from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function Profilesiswa({ navigation }: any) {
- 
   const [user, setUser] = useState<any>(null);
   useFocusEffect(
-  React.useCallback(() => {
+    React.useCallback(() => {
+      Orientation.lockToPortrait();
 
-    Orientation.lockToPortrait();
-
-    return () => {
-      Orientation.unlockAllOrientations();
-    };
-
-  }, []),
-);
+      return () => {
+        Orientation.unlockAllOrientations();
+      };
+    }, []),
+  );
 
   useEffect(() => {
     const loadUser = async () => {
@@ -92,11 +87,7 @@ export default function Profilesiswa({ navigation }: any) {
       {/* Profile */}
       <View style={styles.profileSection}>
         <Image
-          source={
-            user.avatar
-              ? { uri: user.avatar }
-              : require('./profile.png')
-          }
+          source={user.avatar ? { uri: user.avatar } : require('./profile.png')}
           style={styles.avatar}
           resizeMethod="resize"
         />
@@ -158,10 +149,7 @@ export default function Profilesiswa({ navigation }: any) {
         <Text style={styles.logout}>Keluar</Text>
       </TouchableOpacity>
 
-      <Footersiswa
-        activeTab="profile"
-        user={user}
-      />
+      <Footersiswa activeTab="profile" user={user} />
     </SafeAreaView>
   );
 }

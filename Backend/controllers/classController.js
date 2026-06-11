@@ -1,33 +1,21 @@
 import Class from '../models/classModel.js';
 
 const generateKode = () => {
-  const chars =
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
   let result = '';
 
   for (let i = 0; i < 6; i++) {
-    result += chars.charAt(
-      Math.floor(Math.random() * chars.length),
-    );
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
   }
 
   return result.slice(0, 3) + '-' + result.slice(3);
 };
 
-// ========================
-// CREATE CLASS
-// ========================
-export const createClass = async (
-  req,
-  res,
-) => {
+//C-Class
+export const createClass = async (req, res) => {
   try {
-    const {
-      mapel,
-      namaKelas,
-      guruId,
-    } = req.body;
+    const { mapel, namaKelas, guruId } = req.body;
 
     const kelas = await Class.create({
       mapel,
@@ -45,20 +33,10 @@ export const createClass = async (
   }
 };
 
-// ========================
-// JOIN CLASS
-// ========================
-export const joinClass = async (
-  req,
-  res,
-) => {
+//J-Class
+export const joinClass = async (req, res) => {
   try {
-    const {
-      kode,
-      userId,
-      nama,
-      avatar,
-    } = req.body;
+    const { kode, userId, nama, avatar } = req.body;
 
     const kelas = await Class.findOne({
       kode: kode.toUpperCase(),
@@ -75,12 +53,7 @@ export const joinClass = async (
     }
 
     const sudahMasuk = kelas.siswa.some(
-      s =>
-        s &&
-        (
-          s.id?.toString() === userId ||
-          s._id?.toString() === userId
-        ),
+      s => s && (s.id?.toString() === userId || s._id?.toString() === userId),
     );
 
     if (sudahMasuk) {
@@ -90,11 +63,11 @@ export const joinClass = async (
     }
 
     kelas.siswa.push({
-    id: userId,
+      id: userId,
 
-    nama: nama || 'Siswa',
+      nama: nama || 'Siswa',
 
-    avatar: avatar || '',
+      avatar: avatar || '',
     });
 
     await kelas.save();
@@ -113,17 +86,10 @@ export const joinClass = async (
   }
 };
 
-// ========================
-// DETAIL CLASS
-// ========================
-export const getDetailClass = async (
-  req,
-  res,
-) => {
+//D-Class
+export const getDetailClass = async (req, res) => {
   try {
-    const kelas = await Class.findById(
-      req.params.id,
-    );
+    const kelas = await Class.findById(req.params.id);
 
     if (!kelas) {
       return res.status(404).json({
@@ -139,55 +105,39 @@ export const getDetailClass = async (
   }
 };
 
-// ========================
-// GET CLASS BY GURU
-// ========================
-export const getClassByGuru =
-  async (req, res) => {
-    try {
-
-      const kelas =
-        await Class.find({
-          guruId: req.params.guruId,
-        });
-
-      res.json(kelas);
-
-    } catch (err) {
-      res.status(500).json({
-        message: err.message,
-      });
-    }
-  };
-
-  export const getClassBySiswa =
-  async (req, res) => {
-    try {
-
-      const kelas = await Class.find({
-        'siswa.id': req.params.userId,
-      });
-
-      res.json(kelas);
-
-    } catch (err) {
-      res.status(500).json({
-        message: err.message,
-      });
-    }
-  };
-
-// ========================
-// DELETE CLASS
-// ========================
-export const deleteClass = async (
-  req,
-  res,
-) => {
+//Gc-Guru
+export const getClassByGuru = async (req, res) => {
   try {
-    await Class.findByIdAndDelete(
-      req.params.id,
-    );
+    const kelas = await Class.find({
+      guruId: req.params.guruId,
+    });
+
+    res.json(kelas);
+  } catch (err) {
+    res.status(500).json({
+      message: err.message,
+    });
+  }
+};
+
+export const getClassBySiswa = async (req, res) => {
+  try {
+    const kelas = await Class.find({
+      'siswa.id': req.params.userId,
+    });
+
+    res.json(kelas);
+  } catch (err) {
+    res.status(500).json({
+      message: err.message,
+    });
+  }
+};
+
+//D-Class
+export const deleteClass = async (req, res) => {
+  try {
+    await Class.findByIdAndDelete(req.params.id);
 
     res.json({
       message: 'Kelas berhasil dihapus',

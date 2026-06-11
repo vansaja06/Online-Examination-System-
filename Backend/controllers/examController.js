@@ -1,12 +1,7 @@
 import Exam from '../models/Exam.js';
 
-// ========================
-// CREATE EXAM
-// ========================
-export const createExam = async (
-  req,
-  res,
-) => {
+//Create-Ex
+export const createExam = async (req, res) => {
   try {
     const {
       kelasId,
@@ -52,14 +47,11 @@ export const createExam = async (
   }
 };
 
-// ========================
-// GET EXAM BY CLASS
-// ========================
+//Get-Ex
 import HasilUjian from '../models/historyModel.js';
 
 export const getExamByClass = async (req, res) => {
   try {
-
     const exams = await Exam.find({
       kelasId: req.params.kelasId,
     }).sort({
@@ -68,22 +60,17 @@ export const getExamByClass = async (req, res) => {
 
     const result = await Promise.all(
       exams.map(async exam => {
-
         // ambil jawaban siswa
-       const hasil = await HasilUjian.find({
-        ujianId: exam._id,
-      });
+        const hasil = await HasilUjian.find({
+          ujianId: exam._id,
+        });
 
-      console.log(hasil);
+        console.log(hasil);
 
-        // hitung selesai
-        const selesai = hasil.filter(
-          item => item.status === 'selesai'
-        ).length;
+        const selesai = hasil.filter(item => item.status === 'selesai').length;
 
-        // hitung mengerjakan
         const dikerjakan = hasil.filter(
-          item => item.status === 'mengerjakan'
+          item => item.status === 'mengerjakan',
         ).length;
 
         return {
@@ -95,7 +82,6 @@ export const getExamByClass = async (req, res) => {
     );
 
     res.status(200).json(result);
-
   } catch (err) {
     console.log(err);
 
@@ -106,24 +92,18 @@ export const getExamByClass = async (req, res) => {
   }
 };
 
-// ========================
-// CLOSE EXAM
-// ========================
-export const closeExam = async (
-  req,
-  res,
-) => {
+//Close-Ex
+export const closeExam = async (req, res) => {
   try {
-    const exam =
-      await Exam.findByIdAndUpdate(
-        req.params.id,
-        {
-          ditutup: true,
-        },
-        {
-          new: true,
-        },
-      );
+    const exam = await Exam.findByIdAndUpdate(
+      req.params.id,
+      {
+        ditutup: true,
+      },
+      {
+        new: true,
+      },
+    );
 
     if (!exam) {
       return res.status(404).json({
@@ -145,17 +125,10 @@ export const closeExam = async (
   }
 };
 
-// ========================
-// DELETE EXAM
-// ========================
-export const deleteExam = async (
-  req,
-  res,
-) => {
+//Del-Ex
+export const deleteExam = async (req, res) => {
   try {
-    const exam = await Exam.findById(
-      req.params.id,
-    );
+    const exam = await Exam.findById(req.params.id);
 
     if (!exam) {
       return res.status(404).json({
@@ -167,14 +140,11 @@ export const deleteExam = async (
     if (!exam.ditutup) {
       return res.status(400).json({
         success: false,
-        message:
-          'Ujian harus ditutup dulu sebelum dihapus',
+        message: 'Ujian harus ditutup dulu sebelum dihapus',
       });
     }
 
-    await Exam.findByIdAndDelete(
-      req.params.id,
-    );
+    await Exam.findByIdAndDelete(req.params.id);
 
     res.status(200).json({
       success: true,
@@ -222,29 +192,18 @@ export const getExamStatistics = async (req, res) => {
       });
     }
 
-    // ambil semua nilai
     const nilai = hasil.map(item => item.nilai);
 
-    // rata-rata
-    const average =
-      nilai.reduce((a, b) => a + b, 0) /
-      nilai.length;
+    const average = nilai.reduce((a, b) => a + b, 0) / nilai.length;
 
-    // tertinggi
     const highestData = hasil.reduce((prev, current) =>
-      current.nilai > prev.nilai
-        ? current
-        : prev,
+      current.nilai > prev.nilai ? current : prev,
     );
 
-    // terendah
     const lowestData = hasil.reduce((prev, current) =>
-      current.nilai < prev.nilai
-        ? current
-        : prev,
+      current.nilai < prev.nilai ? current : prev,
     );
 
-    // distribusi grafik
     const distribution = [
       { range: '0-20', count: 0 },
       { range: '21-40', count: 0 },
@@ -272,20 +231,16 @@ export const getExamStatistics = async (req, res) => {
 
       totalStudents: hasil.length,
 
-     highest: {
+      highest: {
         score: highestData.nilai,
-        name:
-          highestData.siswa?.nama ||
-          'Siswa',
+        name: highestData.siswa?.nama || 'Siswa',
       },
 
       lowest: {
         score: lowestData.nilai,
-        name:
-          lowestData.siswa?.nama ||
-          'Siswa',
+        name: lowestData.siswa?.nama || 'Siswa',
       },
-      
+
       distribution,
     });
   } catch (err) {

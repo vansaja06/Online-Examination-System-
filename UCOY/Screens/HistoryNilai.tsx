@@ -18,16 +18,11 @@ import {
   ClipboardList,
 } from 'lucide-react-native';
 
-export default function HistoryNilai({
-  navigation,
-  route,
-}: any) {
+export default function HistoryNilai({ navigation, route }: any) {
   const { user } = route.params;
 
   const [history, setHistory] = useState([]);
-  const [sortType, setSortType] = useState<'tinggi' | 'rendah'>(
-    'tinggi',
-  );
+  const [sortType, setSortType] = useState<'tinggi' | 'rendah'>('tinggi');
 
   const loadHistory = async () => {
     try {
@@ -52,80 +47,58 @@ export default function HistoryNilai({
     const copied = [...history];
 
     if (sortType === 'tinggi') {
-      return copied.sort(
-        (a: any, b: any) => b.nilai - a.nilai,
-      );
+      return copied.sort((a: any, b: any) => b.nilai - a.nilai);
     }
 
-    return copied.sort(
-      (a: any, b: any) => a.nilai - b.nilai,
-    );
+    return copied.sort((a: any, b: any) => a.nilai - b.nilai);
   }, [history, sortType]);
 
   return (
     <SafeAreaView style={styles.container}>
       {/* HEADER */}
       <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-        >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           <ChevronLeft size={30} color="#fff" />
         </TouchableOpacity>
 
-        <Text style={styles.title}>
-          Histori Nilai
-        </Text>
+        <Text style={styles.title}>Histori Nilai</Text>
 
         {/* spacer */}
         <View style={{ width: 30 }} />
       </View>
 
       <View style={styles.sortContainer}>
-  <View style={styles.line} />
+        <View style={styles.line} />
 
-  {/* TERTINGGI */}
-  <TouchableOpacity
-    style={[
-      styles.sortButton,
-      sortType === 'tinggi'
-        ? styles.activeButton
-        : styles.inactiveButton,
-    ]}
-    onPress={() => setSortType('tinggi')}
-  >
-    <ArrowUp
-      size={30}
-      color="#241FAF"
-    />
-  </TouchableOpacity>
+        {/* TERTINGGI */}
+        <TouchableOpacity
+          style={[
+            styles.sortButton,
+            sortType === 'tinggi' ? styles.activeButton : styles.inactiveButton,
+          ]}
+          onPress={() => setSortType('tinggi')}
+        >
+          <ArrowUp size={30} color="#241FAF" />
+        </TouchableOpacity>
 
-  {/* TERENDAH */}
-  <TouchableOpacity
-    style={[
-      styles.sortButton,
-      styles.rightButton,
-      sortType === 'rendah'
-        ? styles.activeButton
-        : styles.inactiveButton,
-    ]}
-    onPress={() => setSortType('rendah')}
-  >
-    <ArrowDown
-      size={30}
-      color="#241FAF"
-    />
-  </TouchableOpacity>
+        {/* TERENDAH */}
+        <TouchableOpacity
+          style={[
+            styles.sortButton,
+            styles.rightButton,
+            sortType === 'rendah' ? styles.activeButton : styles.inactiveButton,
+          ]}
+          onPress={() => setSortType('rendah')}
+        >
+          <ArrowDown size={30} color="#241FAF" />
+        </TouchableOpacity>
 
-  <View style={styles.labelRow}>
-    <Text style={styles.label}>
-      Tertinggi
-    </Text>
+        <View style={styles.labelRow}>
+          <Text style={styles.label}>Tertinggi</Text>
 
-    <Text style={styles.label}>
-      Terendah
-    </Text>
-  </View>
-</View>
+          <Text style={styles.label}>Terendah</Text>
+        </View>
+      </View>
 
       {/* CONTENT */}
       <ScrollView
@@ -135,59 +108,40 @@ export default function HistoryNilai({
           paddingTop: 30,
         }}
       >
-        {sortedHistory.map(
-          (item: any, index) => (
-            <View
-              key={index}
-              style={styles.timelineRow}
-            >
-              {/* SCORE */}
-              <View style={styles.leftSection}>
-                <View style={styles.nilaiCircle}>
-                  <Text style={styles.nilaiText}>
-                    {item.nilai}
-                  </Text>
-                </View>
-
-                {index !==
-                  sortedHistory.length - 1 && (
-                  <View style={styles.verticalLine} />
-                )}
+        {sortedHistory.map((item: any, index) => (
+          <View key={index} style={styles.timelineRow}>
+            {/* SCORE */}
+            <View style={styles.leftSection}>
+              <View style={styles.nilaiCircle}>
+                <Text style={styles.nilaiText}>{item.nilai}</Text>
               </View>
 
-              {/* CARD */}
-              <View style={styles.card}>
-                <View style={styles.topRow}>
-                  <ClipboardList
-                    size={24}
-                    color="#000"
-                  />
+              {index !== sortedHistory.length - 1 && (
+                <View style={styles.verticalLine} />
+              )}
+            </View>
 
-                 <Text style={styles.mapel}>
-                    {item.judulUjian}
-                  </Text>
-                </View>
+            {/* CARD */}
+            <View style={styles.card}>
+              <View style={styles.topRow}>
+                <ClipboardList size={24} color="#000" />
 
-                <Text style={styles.desc}>
-                  Anda telah menyelesaikan
-                  ujian dan mendapatkan
-                  predikat {item.predikat}
-                </Text>
+                <Text style={styles.mapel}>{item.judulUjian}</Text>
+              </View>
 
-                <View style={styles.timeRow}>
-                  <Clock3
-                    size={14}
-                    color="#777"
-                  />
+              <Text style={styles.desc}>
+                Anda telah menyelesaikan ujian dan mendapatkan predikat{' '}
+                {item.predikat}
+              </Text>
 
-                  <Text style={styles.time}>
-                    {item.waktu} WIB
-                  </Text>
-                </View>
+              <View style={styles.timeRow}>
+                <Clock3 size={14} color="#777" />
+
+                <Text style={styles.time}>{item.waktu} WIB</Text>
               </View>
             </View>
-          ),
-        )}
+          </View>
+        ))}
       </ScrollView>
     </SafeAreaView>
   );
@@ -200,80 +154,80 @@ const styles = StyleSheet.create({
   },
 
   // HEADER
- // HEADER
-header: {
-  height: 135, // sebelumnya 180
-  backgroundColor: '#241FAF',
+  // HEADER
+  header: {
+    height: 135, // sebelumnya 180
+    backgroundColor: '#241FAF',
 
-  borderBottomLeftRadius: 35,
-  borderBottomRightRadius: 35,
+    borderBottomLeftRadius: 35,
+    borderBottomRightRadius: 35,
 
-  paddingHorizontal: 20,
+    paddingHorizontal: 20,
 
-  flexDirection: 'row',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
 
-  paddingTop: 50, // biar responsive & tidak terlalu atas
-},
+    paddingTop: 50, // biar responsive & tidak terlalu atas
+  },
 
-title: {
-  color: '#fff',
+  title: {
+    color: '#fff',
 
-  fontSize: 22,
-  fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '700',
 
-  flex: 1,
-  textAlign: 'center',
+    flex: 1,
+    textAlign: 'center',
 
-  marginTop: -2,
-},
+    marginTop: -2,
+  },
 
-// SORT
-sortContainer: {
-  marginTop: -35,
-  marginBottom: 10,
+  // SORT
+  sortContainer: {
+    marginTop: -35,
+    marginBottom: 10,
 
-  paddingHorizontal: 28,
-},
+    paddingHorizontal: 28,
+  },
 
-line: {
-  borderStyle: 'dashed',
-  borderWidth: 1,
-  borderColor: '#999',
+  line: {
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    borderColor: '#999',
 
-  position: 'absolute',
+    position: 'absolute',
 
-  top: 35,
-  left: 90,
-  right: 90,
-},
+    top: 35,
+    left: 90,
+    right: 90,
+  },
 
-sortButton: {
-  width: 70,
-  height: 70,
+  sortButton: {
+    width: 70,
+    height: 70,
 
-  borderRadius: 35,
+    borderRadius: 35,
 
-  justifyContent: 'center',
-  alignItems: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
 
-  elevation: 5,
-},
+    elevation: 5,
+  },
 
-activeButton: {
-  backgroundColor: '#B7E300',
-},
+  activeButton: {
+    backgroundColor: '#B7E300',
+  },
 
-inactiveButton: {
-  backgroundColor: '#fff',
-},
+  inactiveButton: {
+    backgroundColor: '#fff',
+  },
 
-rightButton: {
-  position: 'absolute',
-  right: 28,
-  top: 0,
-},
+  rightButton: {
+    position: 'absolute',
+    right: 28,
+    top: 0,
+  },
 
   labelRow: {
     flexDirection: 'row',

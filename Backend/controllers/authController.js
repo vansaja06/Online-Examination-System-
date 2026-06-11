@@ -3,9 +3,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 
-/* ======================
-        REGISTER
-====================== */
+//Re-gi
 export const register = async (req, res) => {
   const { nama, email, password, role } = req.body;
 
@@ -41,9 +39,7 @@ export const register = async (req, res) => {
   }
 };
 
-/* ======================
-          LOGIN
-====================== */
+//Log
 export const login = async (req, res) => {
   const { email, password } = req.body;
 
@@ -71,9 +67,7 @@ export const login = async (req, res) => {
   }
 };
 
-/* ======================
-          Save Profile
-====================== */
+//S-Prfl
 export const updateProfile = async (req, res) => {
   try {
     const { email, nama, gender, avatar, mapel, nip, tanggal, phone } =
@@ -112,9 +106,7 @@ export const updateProfile = async (req, res) => {
   }
 };
 
-/* ======================
-      FORGOT PASSWORD (OTP)
-====================== */
+//Otp
 export const forgotPassword = async (req, res) => {
   const { email } = req.body;
 
@@ -131,11 +123,11 @@ export const forgotPassword = async (req, res) => {
       });
     }
 
-    // 🔥 GENERATE OTP
+    //GENERATE OTP
     const resetToken = Math.floor(100000 + Math.random() * 900000).toString();
     console.log('🔥 OTP:', resetToken); // <-- LIAT DI TERMINAL
 
-    // 🔥 HASH TOKEN
+    //HASH TOKEN
     const hashedToken = crypto
       .createHash('sha256')
       .update(resetToken)
@@ -146,7 +138,7 @@ export const forgotPassword = async (req, res) => {
 
     await user.save();
 
-    // EMAIL
+    //EMAIL
     const transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
@@ -169,9 +161,7 @@ export const forgotPassword = async (req, res) => {
   }
 };
 
-/* ======================
-      VERIFY TOKEN
-====================== */
+//VT
 export const verifyResetToken = async (req, res) => {
   try {
     const { email, token } = req.body;
@@ -216,9 +206,7 @@ export const verifyResetToken = async (req, res) => {
   }
 };
 
-/* ======================
-      RESET PASSWORD
-====================== */
+//RP
 export const resetPassword = async (req, res) => {
   try {
     const { email, token, password } = req.body;
@@ -227,7 +215,6 @@ export const resetPassword = async (req, res) => {
     console.log('TOKEN:', token);
     console.log('PASSWORD:', password);
 
-    // 🔥 FIX DI SINI
     if (!email || !token || !password) {
       return res.status(400).json({ message: 'Semua field wajib diisi' });
     }

@@ -33,7 +33,6 @@ export default function Onboarding({ navigation }: Props) {
     };
     checkLogin();
   }, []);
-  // ⭐ END PENAMBAHAN
 
   const scrollRef = useRef<ScrollView>(null);
   const [page, setPage] = useState(0);

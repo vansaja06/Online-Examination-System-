@@ -42,10 +42,10 @@ export default function EditProfileGuru({ navigation }: any) {
 
   const [translateY] = useState(new Animated.Value(INITIAL_POSITION));
   const MIN_POSITION = 0;
-const MAX_POSITION = INITIAL_POSITION;
+  const MAX_POSITION = INITIAL_POSITION;
 
-const currentYRef = useRef(INITIAL_POSITION);
-const [isDraggingSheet, setIsDraggingSheet] = useState(false);
+  const currentYRef = useRef(INITIAL_POSITION);
+  const [isDraggingSheet, setIsDraggingSheet] = useState(false);
 
   // 🔥 LOAD DATA
   useEffect(() => {
@@ -119,58 +119,58 @@ const [isDraggingSheet, setIsDraggingSheet] = useState(false);
   };
 
   // 🔥 PAN
- const panResponder = useRef(
-  PanResponder.create({
-    onStartShouldSetPanResponder: () => false,
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
 
-    onMoveShouldSetPanResponder: (_, gesture) => {
-      return (
-        Math.abs(gesture.dy) > 24 &&
-        Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.5
-      );
-    },
+      onMoveShouldSetPanResponder: (_, gesture) => {
+        return (
+          Math.abs(gesture.dy) > 24 &&
+          Math.abs(gesture.dy) > Math.abs(gesture.dx) * 1.5
+        );
+      },
 
-    onPanResponderGrant: () => {
-      setIsDraggingSheet(true);
+      onPanResponderGrant: () => {
+        setIsDraggingSheet(true);
 
-      translateY.stopAnimation(value => {
-        currentYRef.current = value;
-      });
-    },
+        translateY.stopAnimation(value => {
+          currentYRef.current = value;
+        });
+      },
 
-    onPanResponderMove: (_, gesture) => {
-      let newY = currentYRef.current + gesture.dy;
+      onPanResponderMove: (_, gesture) => {
+        let newY = currentYRef.current + gesture.dy;
 
-      if (newY < MIN_POSITION) newY = MIN_POSITION;
-      if (newY > MAX_POSITION) newY = MAX_POSITION;
+        if (newY < MIN_POSITION) newY = MIN_POSITION;
+        if (newY > MAX_POSITION) newY = MAX_POSITION;
 
-      translateY.setValue(newY);
-    },
+        translateY.setValue(newY);
+      },
 
-    onPanResponderRelease: (_, gesture) => {
-      let finalPosition = currentYRef.current + gesture.dy;
+      onPanResponderRelease: (_, gesture) => {
+        let finalPosition = currentYRef.current + gesture.dy;
 
-      if (gesture.vy < -0.35 || finalPosition < INITIAL_POSITION / 2) {
-        finalPosition = MIN_POSITION;
-      } else {
-        finalPosition = MAX_POSITION;
-      }
+        if (gesture.vy < -0.35 || finalPosition < INITIAL_POSITION / 2) {
+          finalPosition = MIN_POSITION;
+        } else {
+          finalPosition = MAX_POSITION;
+        }
 
-      Animated.timing(translateY, {
-        toValue: finalPosition,
-        duration: 260,
-        useNativeDriver: true,
-      }).start(() => {
-        currentYRef.current = finalPosition;
+        Animated.timing(translateY, {
+          toValue: finalPosition,
+          duration: 260,
+          useNativeDriver: true,
+        }).start(() => {
+          currentYRef.current = finalPosition;
+          setIsDraggingSheet(false);
+        });
+      },
+
+      onPanResponderTerminate: () => {
         setIsDraggingSheet(false);
-      });
-    },
-
-    onPanResponderTerminate: () => {
-      setIsDraggingSheet(false);
-    },
-  }),
-).current;
+      },
+    }),
+  ).current;
 
   const onChangeDate = (event: any, selectedDate: any) => {
     setShowPicker(false);
@@ -236,13 +236,13 @@ const [isDraggingSheet, setIsDraggingSheet] = useState(false);
         ]}
         {...panResponder.panHandlers}
       >
-       <ScrollView
-  scrollEnabled={!isDraggingSheet}
-  showsVerticalScrollIndicator={false}
-  keyboardShouldPersistTaps="handled"
-  nestedScrollEnabled={true}
-  contentContainerStyle={styles.scrollContent}
->
+        <ScrollView
+          scrollEnabled={!isDraggingSheet}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled={true}
+          contentContainerStyle={styles.scrollContent}
+        >
           <View style={styles.dragIndicator} />
 
           {/* NAMA */}
@@ -272,12 +272,12 @@ const [isDraggingSheet, setIsDraggingSheet] = useState(false);
             <View style={styles.half}>
               <Text style={styles.label}>Gender</Text>
               <View style={styles.pickerContainer}>
-               <Picker
-  selectedValue={gender}
-  onValueChange={setGender}
-  style={styles.picker}
-  dropdownIconColor="#2417B8"
->
+                <Picker
+                  selectedValue={gender}
+                  onValueChange={setGender}
+                  style={styles.picker}
+                  dropdownIconColor="#2417B8"
+                >
                   <Picker.Item label="Laki-Laki" value="Laki-Laki" />
                   <Picker.Item label="Perempuan" value="Perempuan" />
                 </Picker>
@@ -471,14 +471,14 @@ const styles = StyleSheet.create({
   half: { width: '48%' },
 
   pickerContainer: {
-  backgroundColor: '#FFF',
-  borderRadius: 12,
-  borderWidth: 1,
-  borderColor: '#DDD',
-  height: 50,
-  justifyContent: 'center',
-  overflow: 'hidden',
-},
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#DDD',
+    height: 50,
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
   phoneRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -540,13 +540,13 @@ const styles = StyleSheet.create({
   },
 
   scrollContent: {
-  paddingBottom: 120,
-},
+    paddingBottom: 120,
+  },
 
-picker: {
-  color: '#111',
-  backgroundColor: '#FFF',
-  height: 50,
-  width: '100%',
-},
+  picker: {
+    color: '#111',
+    backgroundColor: '#FFF',
+    height: 50,
+    width: '100%',
+  },
 });

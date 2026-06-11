@@ -378,8 +378,7 @@ function PasswordInput({ placeholder, value, onChangeText }: any) {
   );
 }
 
-// ================= REGISTER VIEW =================
-
+//Regis
 function RegisterView({ onClose, onSwitch, role, navigation }: any) {
   const [nama, setNama] = useState('');
   const [email, setEmail] = useState('');
@@ -512,8 +511,7 @@ function RegisterView({ onClose, onSwitch, role, navigation }: any) {
   );
 }
 
-// ================= LOGIN VIEW =================
-
+//Log
 function LoginView({ onClose, onSwitch, onForgot, navigation }: any) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

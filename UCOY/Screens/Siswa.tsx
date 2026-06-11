@@ -18,9 +18,7 @@ import Footersiswa from '../Components/Footersiswa';
 import Orientation from 'react-native-orientation-locker';
 
 import { Bell, ScanLine, BookOpen } from 'lucide-react-native';
-import {
-  useFocusEffect,
-} from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 
 const { width } = Dimensions.get('window');
 
@@ -48,23 +46,17 @@ export default function Siswa({ navigation, route }: any) {
   const [avatar, setAvatar] = useState('');
   const [user, setUser] = useState<any>(null);
 
-  const [hari, setHari] =
-  useState('');
+  const [hari, setHari] = useState('');
 
-const [tanggal, setTanggal] =
-  useState('');
+  const [tanggal, setTanggal] = useState('');
 
-const [bulanTahun, setBulanTahun] =
-  useState('');
+  const [bulanTahun, setBulanTahun] = useState('');
 
-  const [totalUjian, setTotalUjian] =
-  useState(0);
+  const [totalUjian, setTotalUjian] = useState(0);
 
-  const [ujianSelesai, setUjianSelesai] =
-    useState(0);
+  const [ujianSelesai, setUjianSelesai] = useState(0);
 
-  const [ujianBelumSelesai, setUjianBelumSelesai] =
-    useState(0);
+  const [ujianBelumSelesai, setUjianBelumSelesai] = useState(0);
 
   const [kelasProfile, setKelasProfile] = useState('');
   const [jurusanProfile, setJurusanProfile] = useState('');
@@ -79,216 +71,170 @@ const [bulanTahun, setBulanTahun] =
     });
 
     return () => {
+      if (focusListener) {
+        focusListener();
+      }
 
-  if (focusListener) {
-    focusListener();
-  }
+      if (blurListener) {
+        blurListener();
+      }
 
-  if (blurListener) {
-    blurListener();
-  }
-
-  Orientation.unlockAllOrientations();
-};
+      Orientation.unlockAllOrientations();
+    };
   }, [navigation]);
 
-  const [loadingKelas, setLoadingKelas] =
-  useState(false);
+  const [loadingKelas, setLoadingKelas] = useState(false);
   // =========================
   // LOAD KELAS
   // =========================
-const loadKelas = async () => {
+  const loadKelas = async () => {
+    if (loadingKelas) return;
 
-  if (loadingKelas) return;
+    setLoadingKelas(true);
 
-  setLoadingKelas(true);
+    try {
+      const userData = await AsyncStorage.getItem('user');
 
-  try {
+      console.log('USER DATA:', userData);
 
-    const userData =
-      await AsyncStorage.getItem('user');
+      const user = userData ? JSON.parse(userData) : null;
 
-  console.log('USER DATA:', userData);
+      setUser(user);
 
-  const user = userData ? JSON.parse(userData) : null;
+      if (!user) return;
 
-  setUser(user);
-
-  if (!user) return;
-
-const res = await fetch(
-  `http://localhost:5000/api/class/siswa/${user._id}`,
-);
-
-const list = await res.json();
-
-  console.log('PARSED USER:', user);
-
-    // =========================
-    // FIX NAMA + AVATAR TETAP TERSIMPAN SETELAH LOGOUT
-    // =========================
-    const savedProfileData = await AsyncStorage.getItem(getProfileKey(user));
-    const savedProfile = savedProfileData ? JSON.parse(savedProfileData) : {};
-
-    const savedAvatar = await AsyncStorage.getItem(getAvatarKey(user));
-
-    const finalNama = savedProfile.nama || user.nama || 'Siswa';
-
-    const finalAvatar = savedAvatar || savedProfile.avatar || user.avatar || '';
-
-    const finalKelas = savedProfile.kelas || user.kelas || '';
-    const finalJurusan = savedProfile.jurusan || user.jurusan || '';
-
-    setNama(finalNama);
-    setAvatar(finalAvatar);
-
-    setKelasProfile(finalKelas);
-    setJurusanProfile(finalJurusan);
-
-    await AsyncStorage.setItem(
-      'user',
-      JSON.stringify({
-        ...user,
-        ...savedProfile,
-        nama: finalNama,
-        avatar: finalAvatar,
-        kelas: finalKelas,
-        jurusan: finalJurusan,
-      }),
-    );
-
-console.log('LIST FINAL:', list);
-
-// 🔥 LOAD STATISTIK
-await loadStatistik(
-  list,
-  user._id,
-);
-
-setKelasSaya(list);
-
-  } catch (err) {
-
-    console.log(
-      'ERROR LOAD KELAS:',
-      err,
-    );
-
-  } finally {
-
-    setLoadingKelas(false);
-
-  }
-};
-
-// ======================
-// LOAD STATISTIK
-// ======================
-
-const loadStatistik = async (
-  kelasList: any[],
-  userId: string,
-) => {
-  try {
-
-    let semuaUjian = 0;
-
-    // ======================
-    // HISTORY SEKALI SAJA
-    // ======================
-
-    const resHistory = await fetch(
-      `http://localhost:5000/api/history/siswa/${userId}`,
-    );
-
-    const historyData =
-      await resHistory.json();
-
-    const semuaSelesai =
-      historyData.length;
-
-    // ======================
-    // LOOP UJIAN
-    // ======================
-
-    for (const kelas of kelasList) {
-
-      const resUjian = await fetch(
-        `http://localhost:5000/api/exam/kelas/${kelas._id}`,
+      const res = await fetch(
+        `http://localhost:5000/api/class/siswa/${user._id}`,
       );
 
-      const ujianData =
-        await resUjian.json();
+      const list = await res.json();
 
-      semuaUjian +=
-        ujianData.length;
+      console.log('PARSED USER:', user);
+
+      // =========================
+      // FIX NAMA + AVATAR TETAP TERSIMPAN SETELAH LOGOUT
+      // =========================
+      const savedProfileData = await AsyncStorage.getItem(getProfileKey(user));
+      const savedProfile = savedProfileData ? JSON.parse(savedProfileData) : {};
+
+      const savedAvatar = await AsyncStorage.getItem(getAvatarKey(user));
+
+      const finalNama = savedProfile.nama || user.nama || 'Siswa';
+
+      const finalAvatar =
+        savedAvatar || savedProfile.avatar || user.avatar || '';
+
+      const finalKelas = savedProfile.kelas || user.kelas || '';
+      const finalJurusan = savedProfile.jurusan || user.jurusan || '';
+
+      setNama(finalNama);
+      setAvatar(finalAvatar);
+
+      setKelasProfile(finalKelas);
+      setJurusanProfile(finalJurusan);
+
+      await AsyncStorage.setItem(
+        'user',
+        JSON.stringify({
+          ...user,
+          ...savedProfile,
+          nama: finalNama,
+          avatar: finalAvatar,
+          kelas: finalKelas,
+          jurusan: finalJurusan,
+        }),
+      );
+
+      console.log('LIST FINAL:', list);
+
+      // 🔥 LOAD STATISTIK
+      await loadStatistik(list, user._id);
+
+      setKelasSaya(list);
+    } catch (err) {
+      console.log('ERROR LOAD KELAS:', err);
+    } finally {
+      setLoadingKelas(false);
     }
+  };
 
-    setTotalUjian(
-      semuaUjian,
-    );
+  // ======================
+  // LOAD STATISTIK
+  // ======================
 
-    setUjianSelesai(
-      semuaSelesai,
-    );
+  const loadStatistik = async (kelasList: any[], userId: string) => {
+    try {
+      let semuaUjian = 0;
 
-   const belumSelesai =
-  semuaUjian - semuaSelesai;
+      // ======================
+      // HISTORY SEKALI SAJA
+      // ======================
 
-setUjianBelumSelesai(
-  belumSelesai > 0
-    ? belumSelesai
-    : 0,
-);
+      const resHistory = await fetch(
+        `http://localhost:5000/api/history/siswa/${userId}`,
+      );
 
-  } catch (err) {
-    console.log(err);
-  }
-};
+      const historyData = await resHistory.json();
 
-useFocusEffect(
-  React.useCallback(() => {
+      const semuaSelesai = historyData.length;
 
-    loadKelas();
+      // ======================
+      // LOOP UJIAN
+      // ======================
 
-    const now = new Date();
+      for (const kelas of kelasList) {
+        const resUjian = await fetch(
+          `http://localhost:5000/api/exam/kelas/${kelas._id}`,
+        );
 
-    setHari(
-      now.toLocaleDateString(
-        'id-ID',
-        {
+        const ujianData = await resUjian.json();
+
+        semuaUjian += ujianData.length;
+      }
+
+      setTotalUjian(semuaUjian);
+
+      setUjianSelesai(semuaSelesai);
+
+      const belumSelesai = semuaUjian - semuaSelesai;
+
+      setUjianBelumSelesai(belumSelesai > 0 ? belumSelesai : 0);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      loadKelas();
+
+      const now = new Date();
+
+      setHari(
+        now.toLocaleDateString('id-ID', {
           weekday: 'long',
           timeZone: 'Asia/Jakarta',
-        },
-      ),
-    );
+        }),
+      );
 
-    setTanggal(
-      now.toLocaleDateString(
-        'id-ID',
-        {
+      setTanggal(
+        now.toLocaleDateString('id-ID', {
           day: 'numeric',
           timeZone: 'Asia/Jakarta',
-        },
-      ),
-    );
+        }),
+      );
 
-    setBulanTahun(
-      now.toLocaleDateString(
-        'id-ID',
-        {
+      setBulanTahun(
+        now.toLocaleDateString('id-ID', {
           month: 'long',
           year: 'numeric',
           timeZone: 'Asia/Jakarta',
-        },
-      ),
-    );
+        }),
+      );
 
-    return () => {};
-
-  }, []),
-);
-
+      return () => {};
+    }, []),
+  );
 
   useEffect(() => {
     if (route.params?.kodeQR) {
@@ -311,51 +257,46 @@ useFocusEffect(
       console.log('USER:', user);
       console.log('KODE:', kodeFinal);
 
-      const res = await fetch(
-        'http://localhost:5000/api/class/join-class', {
+      const res = await fetch('http://localhost:5000/api/class/join-class', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({  
+        body: JSON.stringify({
           kode: kodeFinal.toUpperCase(),
           userId: user._id,
           nama: user.nama,
         }),
       });
 
-     const data = await res.json();
+      const data = await res.json();
 
       console.log('RESPONSE:', data);
 
       if (!res.ok) {
-        Alert.alert(
-          'Error',
-          data.message || 'Gagal join kelas',
-        );
+        Alert.alert('Error', data.message || 'Gagal join kelas');
         return;
       }
 
-console.log('DATA BACKEND:', data);
+      console.log('DATA BACKEND:', data);
 
-if (!res.ok) {
-  Alert.alert(data.message || 'Gagal join');
-  return;
-}
+      if (!res.ok) {
+        Alert.alert(data.message || 'Gagal join');
+        return;
+      }
 
-const kelasBaru = data.kelas;
+      const kelasBaru = data.kelas;
 
-console.log('KELAS BARU:', kelasBaru);
+      console.log('KELAS BARU:', kelasBaru);
 
-if (!kelasBaru) {
-  Alert.alert('kelasBaru undefined');
-  return;
-}
+      if (!kelasBaru) {
+        Alert.alert('kelasBaru undefined');
+        return;
+      }
 
-await loadKelas();
+      await loadKelas();
 
-Alert.alert('Berhasil join kelas');
-
+      Alert.alert('Berhasil join kelas');
     } catch (err) {
       console.log(err);
       Alert.alert('Server error');
@@ -366,29 +307,27 @@ Alert.alert('Berhasil join kelas');
   // BANNER DATA
   // =========================
   const banners = [
-  {
-    title: 'Jujur itu kunci!',
-    desc: 'Kalau kamu memaksa buka pintu dengan\ncurang, siap-siap patah di tengah jalan.',
-  },
-  {
-    title: 'Belajar lebih tenang',
-    desc: 'Fokus pada kemampuanmu sendiri dan\nkerjakan ujian dengan percaya diri.',
-  },
-  {
-    title: 'Masa depan dimulai hari ini',
-    desc: 'Setiap soal yang kamu kerjakan adalah\nlangkah menuju impianmu.',
-  },
-  {
-    title: 'Percaya diri!',
-    desc: 'Kerjakan ujian dengan tenang dan\npercaya pada kemampuanmu sendiri.',
-  },
-  {
-    title: 'Usaha tidak bohong!',
-    desc: 'Nilai terbaik datang dari proses\nbelajar yang kamu lakukan sendiri.',
-  },
-];
-
-
+    {
+      title: 'Jujur itu kunci!',
+      desc: 'Kalau kamu memaksa buka pintu dengan\ncurang, siap-siap patah di tengah jalan.',
+    },
+    {
+      title: 'Belajar lebih tenang',
+      desc: 'Fokus pada kemampuanmu sendiri dan\nkerjakan ujian dengan percaya diri.',
+    },
+    {
+      title: 'Masa depan dimulai hari ini',
+      desc: 'Setiap soal yang kamu kerjakan adalah\nlangkah menuju impianmu.',
+    },
+    {
+      title: 'Percaya diri!',
+      desc: 'Kerjakan ujian dengan tenang dan\npercaya pada kemampuanmu sendiri.',
+    },
+    {
+      title: 'Usaha tidak bohong!',
+      desc: 'Nilai terbaik datang dari proses\nbelajar yang kamu lakukan sendiri.',
+    },
+  ];
 
   return (
     <View style={styles.container}>
@@ -425,71 +364,43 @@ Alert.alert('Berhasil join kelas');
       {/* ================= CARD DATE ================= */}
 
       <View style={styles.dateCard}>
+        <View style={styles.dateLeft}>
+          <Text style={styles.dateNumber}>{tanggal}</Text>
 
-  <View style={styles.dateLeft}>
+          <View>
+            <Text style={styles.dayText}>{hari}</Text>
 
-    <Text style={styles.dateNumber}>
-      {tanggal}
-    </Text>
+            <Text style={styles.monthText}>{bulanTahun}</Text>
+          </View>
+        </View>
 
-    <View>
-      <Text style={styles.dayText}>
-        {hari}
-      </Text>
+        <View style={styles.dateRight}>
+          <Text style={styles.scheduleNumber}>
+            {ujianBelumSelesai > 0 ? ujianBelumSelesai : 0}
+          </Text>
 
-      <Text style={styles.monthText}>
-        {bulanTahun}
-      </Text>
-    </View>
+          <Text style={styles.scheduleText}>
+            {ujianBelumSelesai > 0 ? 'Ada ujian' : 'Belum ada ujian'}
+          </Text>
+        </View>
 
-  </View>
+        <View style={styles.bottomStats}>
+          <View style={styles.statItem}>
+            <Text style={styles.fireEmoji}>🔥</Text>
 
-  <View style={styles.dateRight}>
+            <Text style={styles.statText}>{ujianSelesai} Ujian Selesai</Text>
+          </View>
 
-    <Text style={styles.scheduleNumber}>
-  {ujianBelumSelesai > 0
-    ? ujianBelumSelesai
-    : 0}
-</Text>
+          <View style={styles.statItem}>
+            <Text style={styles.fireEmoji}>🔥</Text>
 
-<Text style={styles.scheduleText}>
-
-  {ujianBelumSelesai > 0
-    ? 'Ada ujian'
-    : 'Belum ada ujian'}
-
-</Text>
-
-  </View>
-
-  <View style={styles.bottomStats}>
-
-    <View style={styles.statItem}>
-      <Text style={styles.fireEmoji}>
-        🔥
-      </Text>
-
-      <Text style={styles.statText}>
-        {ujianSelesai} Ujian Selesai
-      </Text>
-    </View>
-
-    <View style={styles.statItem}>
-      <Text style={styles.fireEmoji}>
-        🔥
-      </Text>
-
-      <Text style={styles.statText}>
-        {ujianBelumSelesai > 0
-          ? ujianBelumSelesai
-          : 0}{' '}
-        Ujian Belum Selesai
-      </Text>
-    </View>
-
-  </View>
-
-</View>
+            <Text style={styles.statText}>
+              {ujianBelumSelesai > 0 ? ujianBelumSelesai : 0} Ujian Belum
+              Selesai
+            </Text>
+          </View>
+        </View>
+      </View>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
@@ -570,56 +481,49 @@ Alert.alert('Berhasil join kelas');
 
         {/* ================= BANNER ================= */}
 
-     <ScrollView
-  horizontal
-  pagingEnabled
-  showsHorizontalScrollIndicator={false}
-  scrollEventThrottle={16}
-  decelerationRate="fast"
-  style={styles.bannerScroll}
-  onMomentumScrollEnd={event => {
-    const slide = Math.round(event.nativeEvent.contentOffset.x / width);
-    setActiveBanner(slide);
-  }}
->
-  {banners.map((item, index) => (
-    <View key={index} style={styles.bannerPage}>
-      <View style={styles.banner}>
-        <Image
-          source={require('./carousel.png')}
-          style={styles.bannerOverlay}
-          resizeMode="stretch"
-        />
+        <ScrollView
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={16}
+          decelerationRate="fast"
+          style={styles.bannerScroll}
+          onMomentumScrollEnd={event => {
+            const slide = Math.round(event.nativeEvent.contentOffset.x / width);
+            setActiveBanner(slide);
+          }}
+        >
+          {banners.map((item, index) => (
+            <View key={index} style={styles.bannerPage}>
+              <View style={styles.banner}>
+                <Image
+                  source={require('./carousel.png')}
+                  style={styles.bannerOverlay}
+                  resizeMode="stretch"
+                />
 
-        <Text style={styles.bannerTitle} allowFontScaling={false}>
-          {item.title}
-        </Text>
+                <Text style={styles.bannerTitle} allowFontScaling={false}>
+                  {item.title}
+                </Text>
 
-        <Text style={styles.bannerDesc} allowFontScaling={false}>
-          {item.desc}
-        </Text>
-      </View>
-    </View>
-  ))}
-</ScrollView>
+                <Text style={styles.bannerDesc} allowFontScaling={false}>
+                  {item.desc}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </ScrollView>
 
-<View style={styles.dotContainer}>
-  {banners.map((_, index) => (
-    <View
-      key={index}
-      style={[
-        styles.dot,
-        activeBanner === index && styles.activeDot,
-      ]}
-    />
-  ))}
-</View>
-
-        
+        <View style={styles.dotContainer}>
+          {banners.map((_, index) => (
+            <View
+              key={index}
+              style={[styles.dot, activeBanner === index && styles.activeDot]}
+            />
+          ))}
+        </View>
 
         {/* ================= KELAS ================= */}
-
-        
 
         {kelasSaya.length > 0 ? (
           kelasSaya.map((kelas, index) => (
@@ -740,10 +644,7 @@ Alert.alert('Berhasil join kelas');
         )}
       </ScrollView>
 
-      <Footersiswa
-        activeTab="home"
-        user={user}
-      />
+      <Footersiswa activeTab="home" user={user} />
     </View>
   );
 }
@@ -1032,117 +933,117 @@ const styles = StyleSheet.create({
   // ================= INFO =================
 
   infoContainer: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  marginTop: 18,
-  paddingHorizontal: 16,
-},
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 18,
+    paddingHorizontal: 16,
+  },
 
-infoLabel: {
-  fontSize: 16,
-  color: '#5A5A63',
-  marginRight: 10,
-  fontWeight: '500',
-},
+  infoLabel: {
+    fontSize: 16,
+    color: '#5A5A63',
+    marginRight: 10,
+    fontWeight: '500',
+  },
 
-infoBadge: {
-  minWidth: 112,
-  height: 40,
-  borderRadius: 14,
-  marginRight: 10,
-  justifyContent: 'center',
-  alignItems: 'center',
-  paddingHorizontal: 12,
-},
+  infoBadge: {
+    minWidth: 112,
+    height: 40,
+    borderRadius: 14,
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+  },
 
-infoBadgeText: {
-  fontWeight: '800',
-  fontSize: 13,
-},
+  infoBadgeText: {
+    fontWeight: '800',
+    fontSize: 13,
+  },
 
-infoBadgeTextEmpty: {
-  color: '#FFFFFF',
-},
+  infoBadgeTextEmpty: {
+    color: '#FFFFFF',
+  },
 
-infoBadgeTextFilled: {
-  color: '#1D1A9B',
-  fontSize: 13,
-},
+  infoBadgeTextFilled: {
+    color: '#1D1A9B',
+    fontSize: 13,
+  },
 
-infoBadgeEmpty: {
-  backgroundColor: '#E1E1E1',
-},
+  infoBadgeEmpty: {
+    backgroundColor: '#E1E1E1',
+  },
 
-infoBadgeFilled: {
-  backgroundColor: 'rgba(29, 26, 155, 0.15)',
-},
+  infoBadgeFilled: {
+    backgroundColor: 'rgba(29, 26, 155, 0.15)',
+  },
 
-bannerScroll: {
-  marginTop: 18,
-},
+  bannerScroll: {
+    marginTop: 18,
+  },
 
-bannerPage: {
-  width: width,
-  alignItems: 'center',
-},
+  bannerPage: {
+    width: width,
+    alignItems: 'center',
+  },
 
-banner: {
-  width: width - 32,
-  height: 147,
-  backgroundColor: '#2620A8',
-  borderRadius: 24,
-  overflow: 'hidden',
-  paddingHorizontal: 24,
-  paddingTop: 28,
-},
-bannerImage: {
-  borderRadius: 24,
-},
+  banner: {
+    width: width - 32,
+    height: 147,
+    backgroundColor: '#2620A8',
+    borderRadius: 24,
+    overflow: 'hidden',
+    paddingHorizontal: 24,
+    paddingTop: 28,
+  },
+  bannerImage: {
+    borderRadius: 24,
+  },
 
-bannerOverlay: {
-  position: 'absolute',
-  left: 0,
-  top: 0,
-  width: '115%',
-  height: '122%',
-},
+  bannerOverlay: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: '115%',
+    height: '122%',
+  },
 
-bannerTitle: {
-  color: '#FFFFFF',
-  fontSize: 25,
-  lineHeight: 30,
-  fontWeight: '800',
-  marginBottom: 16,
-  zIndex: 2,
-},
+  bannerTitle: {
+    color: '#FFFFFF',
+    fontSize: 25,
+    lineHeight: 30,
+    fontWeight: '800',
+    marginBottom: 16,
+    zIndex: 2,
+  },
 
-bannerDesc: {
-  color: '#FFFFFF',
-  fontSize: 15,
-  lineHeight: 21,
-  fontWeight: '500',
-  zIndex:2,
-},
+  bannerDesc: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '500',
+    zIndex: 2,
+  },
 
-dotContainer: {
-  marginTop: 15,
-  flexDirection: 'row',
-  justifyContent: 'center',
-  alignItems: 'center',
-},
+  dotContainer: {
+    marginTop: 15,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 
-dot: {
-  width: 8,
-  height: 8,
-  borderRadius: 4,
-  backgroundColor: 'rgba(29, 26, 155, 0.18)',
-  marginHorizontal: 4,
-},
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(29, 26, 155, 0.18)',
+    marginHorizontal: 4,
+  },
 
-activeDot: {
-  width: 28,
-  backgroundColor: '#FFD33D',
-},
+  activeDot: {
+    width: 28,
+    backgroundColor: '#FFD33D',
+  },
 
   // ================= EMPTY =================
 
@@ -1301,6 +1202,4 @@ activeDot: {
     fontWeight: '800',
     marginBottom: 2,
   },
-
- 
 });

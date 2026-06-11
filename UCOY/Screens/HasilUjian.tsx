@@ -12,24 +12,20 @@ import {
 import { ChevronLeft } from 'lucide-react-native';
 import { AnimatedCircularProgress } from 'react-native-circular-progress';
 
-export default function HasilUjian({
-  navigation,
-  route,
-}: any) {
-  const { nilai, ujian, kelas } =
-    route.params;
+export default function HasilUjian({ navigation, route }: any) {
+  const { nilai, ujian, kelas } = route.params;
 
   const getPredikat = () => {
-  if (nilai >= 90) return 'A';
+    if (nilai >= 90) return 'A';
 
-  if (nilai >= 80) return 'B';
+    if (nilai >= 80) return 'B';
 
-  if (nilai >= 70) return 'C';
+    if (nilai >= 70) return 'C';
 
-  if (nilai > 0) return 'D';
+    if (nilai > 0) return 'D';
 
-  return 'F';
-};
+    return 'F';
+  };
   return (
     <SafeAreaView style={styles.container}>
       {/* HEADER */}
@@ -37,41 +33,32 @@ export default function HasilUjian({
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.back}
-         onPress={() =>
+          onPress={() =>
             navigation.reset({
-                index: 0,
-                routes: [
+              index: 0,
+              routes: [
                 {
-                    name: 'Siswa',
+                  name: 'Siswa',
                 },
-                ],
+              ],
             })
-            }
+          }
         >
           <ChevronLeft size={30} color="#fff" />
         </TouchableOpacity>
 
-        <Image
-          source={require('./tulis.png')}
-          style={styles.bg}
-        />
+        <Image source={require('./tulis.png')} style={styles.bg} />
 
-        <Text style={styles.title}>
-          Hasil Ujian
-        </Text>
+        <Text style={styles.title}>Hasil Ujian</Text>
 
-        <Text style={styles.subtitle}>
-          Berikut merupakan hasil ujian:
-        </Text>
+        <Text style={styles.subtitle}>Berikut merupakan hasil ujian:</Text>
       </View>
 
       {/* NILAI */}
 
       <View style={styles.nilaiCard}>
         <View style={styles.circleBox}>
-          <Text style={styles.circleTitle}>
-            Nilai
-          </Text>
+          <Text style={styles.circleTitle}>Nilai</Text>
 
           <AnimatedCircularProgress
             size={120}
@@ -82,18 +69,12 @@ export default function HasilUjian({
             rotation={0}
             lineCap="round"
           >
-            {() => (
-              <Text style={styles.nilai}>
-                {nilai}
-              </Text>
-            )}
+            {() => <Text style={styles.nilai}>{nilai}</Text>}
           </AnimatedCircularProgress>
         </View>
 
         <View style={styles.circleBox}>
-          <Text style={styles.circleTitle}>
-            Predikat
-          </Text>
+          <Text style={styles.circleTitle}>Predikat</Text>
 
           <AnimatedCircularProgress
             size={120}
@@ -104,11 +85,7 @@ export default function HasilUjian({
             rotation={0}
             lineCap="round"
           >
-            {() => (
-              <Text style={styles.nilai}>
-                {getPredikat()}
-              </Text>
-            )}
+            {() => <Text style={styles.nilai}>{getPredikat()}</Text>}
           </AnimatedCircularProgress>
         </View>
       </View>
@@ -116,42 +93,27 @@ export default function HasilUjian({
       {/* DETAIL */}
 
       <View style={styles.detailCard}>
-        <Text style={styles.detailText}>
-          Pelajaran : {ujian.judul}
-        </Text>
+        <Text style={styles.detailText}>Pelajaran : {ujian.judul}</Text>
 
-        <Text style={styles.detailText}>
-          Hari : {ujian.tanggal}
-        </Text>
+        <Text style={styles.detailText}>Hari : {ujian.tanggal}</Text>
 
-        <Text style={styles.detailText}>
-          Waktu : {ujian.waktu}
-        </Text>
+        <Text style={styles.detailText}>Waktu : {ujian.waktu}</Text>
       </View>
 
       {/* CATATAN */}
 
       <View style={styles.noteCard}>
-        <Text style={styles.noteTitle}>
-          Catatan:
-        </Text>
+        <Text style={styles.noteTitle}>Catatan:</Text>
 
-        <Text style={styles.noteText}>
-          Tetap semangat belajar 🔥
-        </Text>
+        <Text style={styles.noteText}>Tetap semangat belajar 🔥</Text>
       </View>
 
       {/* GURU */}
 
       <View style={styles.guruCard}>
-        <Text style={styles.guru}>
-          Guru
-        </Text>
+        <Text style={styles.guru}>Guru</Text>
 
-        <Text style={styles.guruNama}>
-          {ujian?.guru?.nama ||
-            'Guru'}
-        </Text>
+        <Text style={styles.guruNama}>{ujian?.guru?.nama || 'Guru'}</Text>
       </View>
     </SafeAreaView>
   );

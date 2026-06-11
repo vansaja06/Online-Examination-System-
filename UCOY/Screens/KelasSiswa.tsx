@@ -1,8 +1,4 @@
-import React, {
-  useRef,
-  useState,
-  useEffect,
-} from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -24,70 +20,56 @@ export default function DetailKelas({ navigation, route }: any) {
   const scrollRef = useRef<ScrollView>(null);
 
   const [currentX, setCurrentX] = useState(0);
- const [ujianList, setUjianList] = useState<any[]>([]);
- const [historySaya, setHistorySaya] =
-  useState<any[]>([]);
- 
+  const [ujianList, setUjianList] = useState<any[]>([]);
+  const [historySaya, setHistorySaya] = useState<any[]>([]);
 
   const judulKelas = `${kelas?.mapel || 'Matematika'} Kelas ${
     kelas?.namaKelas || '11'
   }`;
 
-  const ujianBelumDikerjakan =
-  ujianList.filter((ujian) => {
-
-    return !historySaya.some(
-      (h: any) =>
-        h.ujianId === ujian._id,
-    );
+  const ujianBelumDikerjakan = ujianList.filter(ujian => {
+    return !historySaya.some((h: any) => h.ujianId === ujian._id);
   });
 
- const loadUjian = async () => {
-  try {
+  const loadUjian = async () => {
+    try {
+      console.log('KELAS ID:', kelas._id);
 
-    console.log('KELAS ID:', kelas._id);
+      const res = await fetch(
+        `http://localhost:5000/api/exam/kelas/${kelas._id}`,
+      );
 
-    const res = await fetch(
-      `http://localhost:5000/api/exam/kelas/${kelas._id}`,
-    );
+      const data = await res.json();
 
-    const data = await res.json();
+      console.log('UJIAN DATA:', data);
 
-    console.log('UJIAN DATA:', data);
+      setUjianList(data);
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
-    setUjianList(data);
+  const loadHistory = async () => {
+    try {
+      const res = await fetch(
+        `http://localhost:5000/api/history/siswa/${user._id}`,
+      );
 
-  } catch (err) {
-    console.log(err);
-  }
-};
+      const data = await res.json();
 
-const loadHistory = async () => {
-  try {
+      console.log('HISTORY SISWA:', data);
 
-    const res = await fetch(
-      `http://localhost:5000/api/history/siswa/${user._id}`,
-    );
+      setHistorySaya(data);
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
-    const data = await res.json();
+  useEffect(() => {
+    loadUjian();
 
-    console.log(
-      'HISTORY SISWA:',
-      data,
-    );
-
-    setHistorySaya(data);
-
-  } catch (err) {
-    console.log(err);
-  }
-};
-
-useEffect(() => {
-  loadUjian();
-
-  loadHistory();
-}, []);
+    loadHistory();
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -149,7 +131,7 @@ useEffect(() => {
               >
                 {kelas?.siswa?.map((item: any, index: number) => (
                   <View key={index} style={styles.studentItem}>
-                   <Image
+                    <Image
                       source={
                         item?.avatar
                           ? { uri: item.avatar }
@@ -181,131 +163,94 @@ useEffect(() => {
 
         {/* ================= UJIAN ================= */}
 
-   {ujianBelumDikerjakan.length > 0 ? (
-
-  <View style={styles.examContainer}>
-
-    <View style={styles.examHeader}>
-      <Text style={styles.examTitle}>
-        Ujian
-      </Text>
-    </View>
-
-    {ujianBelumDikerjakan.map(
-      (item: any, index: number) => {
-
-        return (
-          <TouchableOpacity
-            key={index}
-            style={styles.examCard}
-            activeOpacity={0.85}
-          >
-
-            {/* KIRI */}
-            <View style={styles.examLeft}>
-              <Image
-                source={require('./1234.png')}
-                style={styles.examLogo}
-                resizeMode="contain"
-              />
+        {ujianBelumDikerjakan.length > 0 ? (
+          <View style={styles.examContainer}>
+            <View style={styles.examHeader}>
+              <Text style={styles.examTitle}>Ujian</Text>
             </View>
 
-            {/* TENGAH */}
-            <View style={styles.examCenter}>
-              <Text style={styles.examMapel}>
-                {item.judul}
-              </Text>
-
-              <Text style={styles.examSub}>
-                {item.tanggal}
-              </Text>
-            </View>
-
-            {/* KANAN */}
-            <View style={styles.examRight}>
-
-              <Text style={styles.examTime}>
-                {item.waktu}
-              </Text>
-
-              {item.ditutup ? (
-
+            {ujianBelumDikerjakan.map((item: any, index: number) => {
+              return (
                 <TouchableOpacity
-                  style={[
-                    styles.examButton,
-                    {
-                      backgroundColor: '#999',
-                    },
-                  ]}
-                  onPress={() =>
-                    Alert.alert(
-                      'Ujian Ditutup',
-                      'Ujian sudah ditutup oleh guru',
-                    )
-                  }
+                  key={index}
+                  style={styles.examCard}
+                  activeOpacity={0.85}
                 >
-                  <Text style={styles.examButtonText}>
-                    Ditutup
-                  </Text>
+                  {/* KIRI */}
+                  <View style={styles.examLeft}>
+                    <Image
+                      source={require('./1234.png')}
+                      style={styles.examLogo}
+                      resizeMode="contain"
+                    />
+                  </View>
+
+                  {/* TENGAH */}
+                  <View style={styles.examCenter}>
+                    <Text style={styles.examMapel}>{item.judul}</Text>
+
+                    <Text style={styles.examSub}>{item.tanggal}</Text>
+                  </View>
+
+                  {/* KANAN */}
+                  <View style={styles.examRight}>
+                    <Text style={styles.examTime}>{item.waktu}</Text>
+
+                    {item.ditutup ? (
+                      <TouchableOpacity
+                        style={[
+                          styles.examButton,
+                          {
+                            backgroundColor: '#999',
+                          },
+                        ]}
+                        onPress={() =>
+                          Alert.alert(
+                            'Ujian Ditutup',
+                            'Ujian sudah ditutup oleh guru',
+                          )
+                        }
+                      >
+                        <Text style={styles.examButtonText}>Ditutup</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <TouchableOpacity
+                        style={styles.examButton}
+                        onPress={() =>
+                          navigation.navigate('DetailUjianSiswa', {
+                            ujian: item,
+                            kelas,
+                            user,
+                          })
+                        }
+                      >
+                        <Text style={styles.examButtonText}>Masuk Ujian</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </TouchableOpacity>
+              );
+            })}
+          </View>
+        ) : historySaya.length > 0 ? (
+          <View style={styles.emptyExamContainer}>
+            <Text style={styles.emptyExamBig}>
+              Anda sudah menyelesaikan ujian
+            </Text>
 
-              ) : (
+            <Text style={styles.emptyExamDesc}>
+              Guru belum menambahkan ujian lagi
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.emptyExamContainer}>
+            <Text style={styles.emptyExamBig}>Belum Ada Ujian</Text>
 
-                <TouchableOpacity
-                  style={styles.examButton}
-                  onPress={() =>
-                    navigation.navigate(
-                      'DetailUjianSiswa',
-                      {
-                        ujian: item,
-                        kelas,
-                        user,
-                      },
-                    )
-                  }
-                >
-                  <Text style={styles.examButtonText}>
-                    Masuk Ujian
-                  </Text>
-                </TouchableOpacity>
-
-              )}
-
-            </View>
-
-          </TouchableOpacity>
-        );
-      },
-    )}
-
-  </View>
-
-) : historySaya.length > 0 ? (
-
-  <View style={styles.emptyExamContainer}>
-    <Text style={styles.emptyExamBig}>
-      Anda sudah menyelesaikan ujian
-    </Text>
-
-    <Text style={styles.emptyExamDesc}>
-      Guru belum menambahkan ujian lagi
-    </Text>
-  </View>
-
-) : (
-
-  <View style={styles.emptyExamContainer}>
-    <Text style={styles.emptyExamBig}>
-      Belum Ada Ujian
-    </Text>
-
-    <Text style={styles.emptyExamDesc}>
-      Guru belum menambahkan soal ujian
-    </Text>
-  </View>
-
-)}
-
+            <Text style={styles.emptyExamDesc}>
+              Guru belum menambahkan soal ujian
+            </Text>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -442,138 +387,138 @@ const styles = StyleSheet.create({
   },
 
   examContainer: {
-  backgroundColor: '#fff',
+    backgroundColor: '#fff',
 
-  marginHorizontal: 18,
-  marginTop: 80,
+    marginHorizontal: 18,
+    marginTop: 80,
 
-  borderRadius: 26,
+    borderRadius: 26,
 
-  padding: 16,
+    padding: 16,
 
-  minHeight: 260,
+    minHeight: 260,
 
-  elevation: 3,
-},
+    elevation: 3,
+  },
 
-examHeader: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  alignItems: 'center',
+  examHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
 
-  marginBottom: 18,
-},
+    marginBottom: 18,
+  },
 
-examTitle: {
-  fontSize: 22,
-  fontWeight: '800',
-  color: '#111',
-},
+  examTitle: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#111',
+  },
 
-arrow: {
-  fontSize: 28,
-  color: '#000',
-  paddingHorizontal: 4,
-},
+  arrow: {
+    fontSize: 28,
+    color: '#000',
+    paddingHorizontal: 4,
+  },
 
-emptyExamContainer: {
-  marginTop: 95,
+  emptyExamContainer: {
+    marginTop: 95,
 
-  justifyContent: 'center',
-  alignItems: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
 
-  paddingHorizontal: 20,
-},
+    paddingHorizontal: 20,
+  },
 
-emptyExamBig: {
-  fontSize: 22,
-  fontWeight: '700',
-  color: '#222',
-},
+  emptyExamBig: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#222',
+  },
 
-emptyExamDesc: {
-  marginTop: 8,
-  fontSize: 15,
-  color: '#888',
-},
+  emptyExamDesc: {
+    marginTop: 8,
+    fontSize: 15,
+    color: '#888',
+  },
 
-examCard: {
-  backgroundColor: '#241FAF',
+  examCard: {
+    backgroundColor: '#241FAF',
 
-  borderRadius: 18,
+    borderRadius: 18,
 
-  paddingVertical: 12,
-  paddingHorizontal: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
 
-  flexDirection: 'row',
-  alignItems: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
 
-  marginTop: 10,
-},
+    marginTop: 10,
+  },
 
-examLeft: {
-  marginRight: 10,
-},
+  examLeft: {
+    marginRight: 10,
+  },
 
-examLogo: {
-  width: 46,
-  height: 46,
-},
+  examLogo: {
+    width: 46,
+    height: 46,
+  },
 
-examCenter: {
-  flex: 1,
-},
+  examCenter: {
+    flex: 1,
+  },
 
-examMapel: {
-  color: '#fff',
-  fontSize: 17,
-  fontWeight: '700',
-},
+  examMapel: {
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: '700',
+  },
 
-examSub: {
-  color: '#E6E4FF',
-  marginTop: 3,
-  fontSize: 11,
-},
+  examSub: {
+    color: '#E6E4FF',
+    marginTop: 3,
+    fontSize: 11,
+  },
 
-examRight: {
-  alignItems: 'flex-end',
-},
+  examRight: {
+    alignItems: 'flex-end',
+  },
 
-examTime: {
-  color: '#fff',
-  fontSize: 15,
-  fontWeight: '700',
-  marginBottom: 10,
-},
+  examTime: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '700',
+    marginBottom: 10,
+  },
 
-examButton: {
-  backgroundColor: '#B8E61B',
+  examButton: {
+    backgroundColor: '#B8E61B',
 
-  paddingHorizontal: 14,
-  paddingVertical: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
 
-  borderRadius: 8,
+    borderRadius: 8,
 
-  minWidth: 95,
-  alignItems: 'center',
-},
+    minWidth: 95,
+    alignItems: 'center',
+  },
 
-examButtonText: {
-  color: '#fff',
-  fontWeight: '700',
-  fontSize: 12,
-},
+  examButtonText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 12,
+  },
 
-emptyExam: {
-  justifyContent: 'center',
-  alignItems: 'center',
-  paddingVertical: 40,
-},
+  emptyExam: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
 
-emptyExamText: {
-  color: '#888',
-  fontSize: 16,
-  fontWeight: '500',
-},
+  emptyExamText: {
+    color: '#888',
+    fontSize: 16,
+    fontWeight: '500',
+  },
 });

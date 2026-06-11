@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
 const classSchema = new mongoose.Schema(
   {
@@ -20,14 +20,14 @@ const classSchema = new mongoose.Schema(
 
     guruId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      ref: 'User',
     },
 
     siswa: [
       {
         id: {
           type: mongoose.Schema.Types.ObjectId,
-          ref: "User",
+          ref: 'User',
         },
 
         nama: String,
@@ -36,19 +36,16 @@ const classSchema = new mongoose.Schema(
       },
     ],
 
-    // 🔥 untuk statistik cepat
     riwayatUjian: [
       {
         siswaId: {
-          type:
-            mongoose.Schema.Types.ObjectId,
-          ref: "User",
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'User',
         },
 
         ujianId: {
-          type:
-            mongoose.Schema.Types.ObjectId,
-          ref: "Exam",
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'Exam',
         },
 
         nilai: Number,
@@ -64,10 +61,7 @@ const classSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-export default mongoose.model(
-  "Class",
-  classSchema,
-);
+export default mongoose.model('Class', classSchema);

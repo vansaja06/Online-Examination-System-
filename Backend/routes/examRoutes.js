@@ -10,29 +10,14 @@ import {
   getExamStatistics,
 } from '../controllers/examController.js';
 
-router.post(
-  '/create',
-  createExam,
-);
+router.post('/create', createExam);
 
-router.get(
-  '/kelas/:kelasId',
-  getExamByClass,
-);
+router.get('/kelas/:kelasId', getExamByClass);
 
-router.put(
-  '/close/:id',
-  closeExam,
-);
+router.put('/close/:id', closeExam);
 
-router.delete(
-  '/delete/:id',
-  deleteExam,
-);
+router.delete('/delete/:id', deleteExam);
 
-router.get(
-  '/statistics/:examId',
-  getExamStatistics,
-);
+router.get('/statistics/:examId', getExamStatistics);
 
 export default router;

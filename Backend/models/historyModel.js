@@ -37,19 +37,16 @@ const historySchema = new mongoose.Schema(
     waktu: String,
 
     status: {
-    type: String,
-    enum: ['mengerjakan', 'selesai'],
-    default: 'mengerjakan',
-  },
+      type: String,
+      enum: ['mengerjakan', 'selesai'],
+      default: 'mengerjakan',
+    },
   },
   {
     timestamps: true,
   },
 );
 
-const History = mongoose.model(
-  'History',
-  historySchema,
-);
+const History = mongoose.model('History', historySchema);
 
 export default History;

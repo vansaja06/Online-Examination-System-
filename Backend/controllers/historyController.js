@@ -3,10 +3,7 @@ import History from '../models/historyModel.js';
 // ========================
 // SAVE HISTORY
 // ========================
-export const saveHistory = async (
-  req,
-  res,
-) => {
+export const saveHistory = async (req, res) => {
   try {
     const {
       siswa,
@@ -29,7 +26,6 @@ export const saveHistory = async (
 
     // kalau sudah ada -> update
     if (existing) {
-
       existing.nilai = nilai;
       existing.predikat = predikat;
       existing.tanggal = tanggal;
@@ -43,7 +39,6 @@ export const saveHistory = async (
       return res.json(existing);
     }
 
-    // kalau belum ada -> langsung create selesai
     const history = await History.create({
       siswa,
       kelas,
@@ -56,12 +51,10 @@ export const saveHistory = async (
       tanggal,
       waktu,
 
-      // LANGSUNG selesai
       status: 'selesai',
     });
 
     res.json(history);
-
   } catch (err) {
     console.log(err);
 
@@ -71,22 +64,19 @@ export const saveHistory = async (
   }
 };
 
-// ========================
-// GET HISTORY SISWA
-// ========================
-export const getHistorySiswa =
-  async (req, res) => {
-    try {
-      const data = await History.find({
-        siswa: req.params.id,
-      }).sort({
-        createdAt: -1,
-      });
+//Get-His
+export const getHistorySiswa = async (req, res) => {
+  try {
+    const data = await History.find({
+      siswa: req.params.id,
+    }).sort({
+      createdAt: -1,
+    });
 
-      res.json(data);
-    } catch (err) {
-      res.status(500).json({
-        message: err.message,
-      });
-    }
-  };
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({
+      message: err.message,
+    });
+  }
+};

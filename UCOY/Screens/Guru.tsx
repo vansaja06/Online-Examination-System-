@@ -61,29 +61,27 @@ export default function Guru({ navigation }: any) {
     };
   }, [navigation]);
 
- const loadKelas = async () => {
-  try {
-    setLoading(true);
+  const loadKelas = async () => {
+    try {
+      setLoading(true);
 
-    const savedUser = await AsyncStorage.getItem('user');
-    const parsedUser = JSON.parse(savedUser || '{}');
+      const savedUser = await AsyncStorage.getItem('user');
+      const parsedUser = JSON.parse(savedUser || '{}');
 
-    const response = await fetch(
-      `http://localhost:5000/api/class/classes/${parsedUser._id}`,
-    );
+      const response = await fetch(
+        `http://localhost:5000/api/class/classes/${parsedUser._id}`,
+      );
 
-    const data = await response.json();
+      const data = await response.json();
 
-    setKelas(Array.isArray(data) ? data : []);
-  } catch (err) {
-    console.log('Gagal load kelas:', err);
-    setKelas([]);
-  } finally {
-    setLoading(false);
-  }
-};
-
-  
+      setKelas(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.log('Gagal load kelas:', err);
+      setKelas([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     const loadData = async () => {
@@ -205,7 +203,7 @@ export default function Guru({ navigation }: any) {
                   <Users size={32} color="#1D1A9B" strokeWidth={2.5} />
                 </View>
 
-              <Text style={styles.title}>Belum ada kelas</Text>
+                <Text style={styles.title}>Belum ada kelas</Text>
 
                 <Text style={styles.subtitle}>
                   Buat kelas pertama untuk memulai ujian dan membuat soal.

@@ -29,7 +29,7 @@ const COLORS = {
 interface Props {
   activeTab: 'home' | 'profile';
 
-    user: any;
+  user: any;
 }
 
 const getPath = () => {
@@ -70,12 +70,10 @@ export default function Footersiswa({ activeTab, user }: Props) {
         <Path d={getPath()} fill={COLORS.background} />
       </Svg>
 
-     <TouchableOpacity
+      <TouchableOpacity
         activeOpacity={0.85}
         style={styles.fabButton}
-        onPress={() =>
-          navigation.navigate('HistoryNilai', { user })
-        }
+        onPress={() => navigation.navigate('HistoryNilai', { user })}
       >
         <BookOpen size={30} color="#FFFFFF" strokeWidth={2.5} />
       </TouchableOpacity>
@@ -84,9 +82,11 @@ export default function Footersiswa({ activeTab, user }: Props) {
         <TouchableOpacity
           style={styles.tabItem}
           activeOpacity={0.8}
-          onPress={() => navigation.navigate('Siswa', {
-            user,
-          })}
+          onPress={() =>
+            navigation.navigate('Siswa', {
+              user,
+            })
+          }
         >
           <House
             size={22}
@@ -110,12 +110,11 @@ export default function Footersiswa({ activeTab, user }: Props) {
         <TouchableOpacity
           style={styles.tabItem}
           activeOpacity={0.8}
-          onPress={() => navigation.navigate(
-            'Profilesiswa',
-            {
+          onPress={() =>
+            navigation.navigate('Profilesiswa', {
               user,
-            },
-          )}
+            })
+          }
         >
           <UserRound
             size={22}

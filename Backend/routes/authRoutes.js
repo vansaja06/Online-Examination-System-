@@ -7,7 +7,7 @@ import {
   forgotPassword,
   verifyResetToken,
   resetPassword,
-  updateProfile, // 🔥 tambah ini
+  updateProfile,
 } from '../controllers/authController.js';
 
 const router = express.Router();
@@ -27,7 +27,6 @@ router.post('/verify-reset-token', verifyResetToken);
 
 router.post('/reset-password', resetPassword);
 
-// 🔥 UPDATE PROFILE
 router.put('/update-profile', updateProfile);
 
 export default router;

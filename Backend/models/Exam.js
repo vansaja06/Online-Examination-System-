@@ -3,7 +3,6 @@ import mongoose from 'mongoose';
 const soalSchema = new mongoose.Schema({
   pertanyaan: String,
 
-  // URL gambar
   gambar: String,
 
   pilihan: [String],
@@ -13,12 +12,11 @@ const soalSchema = new mongoose.Schema({
 
 const examSchema = new mongoose.Schema(
   {
-   kelasId: {
-  type:
-    mongoose.Schema.Types.ObjectId,
-  ref: "Class",
-  required: true,
-},
+    kelasId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Class',
+      required: true,
+    },
 
     judul: {
       type: String,

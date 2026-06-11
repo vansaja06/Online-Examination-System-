@@ -9,9 +9,6 @@ import {
 
 router.post('/save', saveHistory);
 
-router.get(
-  '/siswa/:id',
-  getHistorySiswa,
-);
+router.get('/siswa/:id', getHistorySiswa);
 
 export default router;

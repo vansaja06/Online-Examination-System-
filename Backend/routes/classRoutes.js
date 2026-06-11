@@ -11,35 +11,16 @@ import {
   getClassBySiswa,
 } from '../controllers/classController.js';
 
-router.post(
-  '/create-class',
-  createClass,
-);
+router.post('/create-class', createClass);
 
-router.post(
-  '/join-class',
-  joinClass,
-);
+router.post('/join-class', joinClass);
 
+router.get('/detail/:id', getDetailClass);
 
-router.get(
-  '/detail/:id',
-  getDetailClass,
-);
+router.get('/classes/:guruId', getClassByGuru);
 
-router.get(
-  '/classes/:guruId',
-  getClassByGuru,
-);
+router.get('/siswa/:userId', getClassBySiswa);
 
-router.get(
-  '/siswa/:userId',
-  getClassBySiswa,
-);
-
-router.delete(
-  '/delete-class/:id',
-  deleteClass,
-);
+router.delete('/delete-class/:id', deleteClass);
 
 export default router;

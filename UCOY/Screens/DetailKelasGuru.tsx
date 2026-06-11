@@ -35,8 +35,6 @@ export default function KelolaKelas({ navigation, route }: any) {
 
   const [ujianList, setUjianList] = useState<any[]>([]);
 
-  
-
   const [activeTab, setActiveTab] = useState('ujian');
 
   const [search, setSearch] = useState('');
@@ -49,13 +47,11 @@ export default function KelolaKelas({ navigation, route }: any) {
 
   const [tabWidth, setTabWidth] = useState(0);
 
-  // ===============================
-  // LOAD UJIAN
-  // ===============================
+  //Load
   const loadUjian = async () => {
     try {
       const response = await fetch(
-      `http://localhost:5000/api/exam/kelas/${kelas._id}`,
+        `http://localhost:5000/api/exam/kelas/${kelas._id}`,
       );
 
       const data = await response.json();
@@ -66,9 +62,7 @@ export default function KelolaKelas({ navigation, route }: any) {
     }
   };
 
-  // ===============================
-  // FOCUS SCREEN
-  // ===============================
+  //Foc-Screens
   useFocusEffect(
     useCallback(() => {
       loadUjian();
@@ -81,9 +75,7 @@ export default function KelolaKelas({ navigation, route }: any) {
     }, [kelas._id]),
   );
 
-  // ===============================
-  // SWITCH TAB
-  // ===============================
+  //Switch
   const switchTab = (tab: 'ujian' | 'siswa') => {
     setActiveTab(tab);
 
@@ -99,21 +91,13 @@ export default function KelolaKelas({ navigation, route }: any) {
     outputRange: [0, tabWidth / 2],
   });
 
-  // ===============================
-  // SALIN KODE
-  // ===============================
- const salinKode = () => {
-  Clipboard.setString(kodeKelas);
+  const salinKode = () => {
+    Clipboard.setString(kodeKelas);
 
-  Alert.alert(
-    'Berhasil',
-    `Kode ${kodeKelas} berhasil disalin`,
-  );
-};
+    Alert.alert('Berhasil', `Kode ${kodeKelas} berhasil disalin`);
+  };
 
-  // ===============================
-  // DELETE KELAS
-  // ===============================
+  //Del
   const handleDeleteClass = () => {
     Alert.alert('Hapus Kelas', `Yakin ingin menghapus kelas "${judulKelas}"?`, [
       {
@@ -312,131 +296,129 @@ export default function KelolaKelas({ navigation, route }: any) {
             <>
               <Text style={styles.sectionTitle}>Soal Ujian</Text>
 
-{ujianList.map((item: any, index) => {
+              {ujianList.map((item: any, index) => {
+                const totalSiswa = kelas?.siswa?.length || 0;
 
-  const totalSiswa = kelas?.siswa?.length || 0;
+                const selesai = item.selesai || 0;
+                const mengerjakan = item.dikerjakan || 0;
 
-  const selesai = item.selesai || 0;
-  const mengerjakan = item.dikerjakan || 0;
+                const belum = totalSiswa - selesai - mengerjakan;
 
-  const belum = totalSiswa - selesai - mengerjakan;
+                return (
+                  <TouchableOpacity
+                    key={index}
+                    style={styles.card}
+                    activeOpacity={0.8}
+                    onPress={() => {
+                      navigation.navigate('DetailUjian', {
+                        ujian: item,
+                        kelas,
+                      });
+                    }}
+                  >
+                    {/* HEADER */}
+                    <View style={styles.cardHeader}>
+                      <Text style={styles.cardTitle}>{item.judul}</Text>
 
-  return (
-    <TouchableOpacity
-      key={index}
-      style={styles.card}
-      activeOpacity={0.8}
-      onPress={() => {
-        navigation.navigate('DetailUjian', {
-          ujian: item,
-          kelas,
-        });
-      }}
-    >
-                  {/* HEADER */}
-                  <View style={styles.cardHeader}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          if (!item.ditutup) {
+                            Alert.alert(
+                              'Ujian masih aktif',
+                              'Ujian wajib ditutup dulu dari halaman Detail Ujian sebelum bisa dihapus.',
+                            );
+                            return;
+                          }
 
-                  
-                    <Text style={styles.cardTitle}>{item.judul}</Text>
-
-                    <TouchableOpacity
-                      onPress={() => {
-                        if (!item.ditutup) {
                           Alert.alert(
-                            'Ujian masih aktif',
-                            'Ujian wajib ditutup dulu dari halaman Detail Ujian sebelum bisa dihapus.',
-                          );
-                          return;
-                        }
-
-                        Alert.alert(
-                          'Hapus Ujian',
-                          'Yakin ingin menghapus ujian ini?',
-                          [
-                            {
-                              text: 'Batal',
-                              style: 'cancel',
-                            },
-
-                            {
-                              text: 'Hapus',
-                              style: 'destructive',
-
-                              onPress: async () => {
-                                try {
-                                  await fetch(
-                                    `http://localhost:5000/api/exam/delete/${item._id}`,
-                                    {
-                                      method: 'DELETE',
-                                    },
-                                  );
-
-                                  loadUjian();
-                                } catch (err) {
-                                  console.log(err);
-                                }
+                            'Hapus Ujian',
+                            'Yakin ingin menghapus ujian ini?',
+                            [
+                              {
+                                text: 'Batal',
+                                style: 'cancel',
                               },
-                            },
-                          ],
-                        );
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 18,
+
+                              {
+                                text: 'Hapus',
+                                style: 'destructive',
+
+                                onPress: async () => {
+                                  try {
+                                    await fetch(
+                                      `http://localhost:5000/api/exam/delete/${item._id}`,
+                                      {
+                                        method: 'DELETE',
+                                      },
+                                    );
+
+                                    loadUjian();
+                                  } catch (err) {
+                                    console.log(err);
+                                  }
+                                },
+                              },
+                            ],
+                          );
                         }}
                       >
-                        ⋮
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-
-                  {item.ditutup && (
-                    <View style={styles.closedBadge}>
-                      <Text style={styles.closedBadgeText}>Ujian Ditutup</Text>
-                    </View>
-                  )}
-
-                  {/* INFO */}
-                  <Text style={styles.cardSub}>
-                    {item.jumlahSoal} Soal • {item.tanggal} • {item.durasi}{' '}
-                    Menit
-                  </Text>
-
-                {/* PROGRESS */}
-                  <View style={styles.progressBg}>
-                    <View
-                      style={[
-                        styles.progressFill,
-                        {
-                          width: `${
-                            totalSiswa === 0
-                              ? 0
-                              : (selesai / totalSiswa) * 100
-                          }%`,
-                        },
-                      ]}
-                    />
-                  </View>
-
-                  {/* STATUS */}
-                  <View style={styles.statusRow}>
-                    <Text style={styles.statusSelesai}>
-                      {selesai} Selesai
-                    </Text>
-
-                    <Text style={styles.statusKerja}>
-                      {mengerjakan} Mengerjakan
-                    </Text>
-
-                    <Text style={styles.statusBelum}>
-                      {belum < 0 ? 0 : belum} Belum
-                    </Text>
-                  </View>
-
+                        <Text
+                          style={{
+                            fontSize: 18,
+                          }}
+                        >
+                          ⋮
+                        </Text>
                       </TouchableOpacity>
-                    );
-                  })}
+                    </View>
+
+                    {item.ditutup && (
+                      <View style={styles.closedBadge}>
+                        <Text style={styles.closedBadgeText}>
+                          Ujian Ditutup
+                        </Text>
+                      </View>
+                    )}
+
+                    {/* INFO */}
+                    <Text style={styles.cardSub}>
+                      {item.jumlahSoal} Soal • {item.tanggal} • {item.durasi}{' '}
+                      Menit
+                    </Text>
+
+                    {/* PROGRESS */}
+                    <View style={styles.progressBg}>
+                      <View
+                        style={[
+                          styles.progressFill,
+                          {
+                            width: `${
+                              totalSiswa === 0
+                                ? 0
+                                : (selesai / totalSiswa) * 100
+                            }%`,
+                          },
+                        ]}
+                      />
+                    </View>
+
+                    {/* STATUS */}
+                    <View style={styles.statusRow}>
+                      <Text style={styles.statusSelesai}>
+                        {selesai} Selesai
+                      </Text>
+
+                      <Text style={styles.statusKerja}>
+                        {mengerjakan} Mengerjakan
+                      </Text>
+
+                      <Text style={styles.statusBelum}>
+                        {belum < 0 ? 0 : belum} Belum
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
 
               <TouchableOpacity
                 style={styles.createButton}
@@ -918,17 +900,17 @@ const styles = StyleSheet.create({
   },
 
   closedBadge: {
-  alignSelf: 'flex-start',
-  backgroundColor: '#FEE2E2',
-  paddingHorizontal: 10,
-  paddingVertical: 5,
-  borderRadius: 999,
-  marginTop: 8,
-},
+    alignSelf: 'flex-start',
+    backgroundColor: '#FEE2E2',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    marginTop: 8,
+  },
 
-closedBadgeText: {
-  color: '#DC2626',
-  fontSize: 11,
-  fontWeight: '700',
-},
+  closedBadgeText: {
+    color: '#DC2626',
+    fontSize: 11,
+    fontWeight: '700',
+  },
 });
