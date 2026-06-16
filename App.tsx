@@ -30,13 +30,15 @@ export type RootStackParamList = {
   Onboarding: undefined;
   ChooseRole: undefined;
   Guru: undefined;
-  Siswa: {
-  kodeQR?: string;
-  user?: any;
-  } | undefined;
+  Siswa:
+    | {
+        kodeQR?: string;
+        user?: any;
+      }
+    | undefined;
   Profileguru: undefined;
   Profilesiswa: {
-  user: any;
+    user: any;
   };
   formbuatkelas: undefined;
 
@@ -60,13 +62,13 @@ export type RootStackParamList = {
   };
 
   KelasSiswa: {
-  kelas: any;
-};
+    kelas: any;
+  };
 
- Formbuatsoal: {
-  kelas: any;
-  guruNama: string;
-};
+  Formbuatsoal: {
+    kelas: any;
+    guruNama: string;
+  };
   EditProfileGuru: undefined;
   EditProfileSiswa: undefined;
 
@@ -76,26 +78,26 @@ export type RootStackParamList = {
   };
 
   DetailUjianSiswa: {
-  ujian: any;
-  kelas: any;
-};
+    ujian: any;
+    kelas: any;
+  };
 
-KerjakanUjian: {
-  ujian: any;
-  kelas: any;
-};
+  KerjakanUjian: {
+    ujian: any;
+    kelas: any;
+  };
 
-HasilUjian: {
-  nilai: number;
-  benar: number;
-  total: number;
-  ujian: any;
-  kelas: any;
-};
+  HasilUjian: {
+    nilai: number;
+    benar: number;
+    total: number;
+    ujian: any;
+    kelas: any;
+  };
 
-HistoryNilai: {
-  user: any;
-};
+  HistoryNilai: {
+    user: any;
+  };
 
   ScanQR: undefined;
 };
@@ -165,24 +167,12 @@ export default function App() {
         <Stack.Screen name="EditProfileSiswa" component={EditProfileSiswa} />
         <Stack.Screen name="DetailUjian" component={DetailUjian} />
         <Stack.Screen name="ScanQR" component={ScanQR} />
-        <Stack.Screen
-          name="DetailUjianSiswa"
-          component={DetailUjianSiswa}
-        />
+        <Stack.Screen name="DetailUjianSiswa" component={DetailUjianSiswa} />
 
-        <Stack.Screen
-          name="KerjakanUjian"
-          component={KerjakanUjian}
-        />
+        <Stack.Screen name="KerjakanUjian" component={KerjakanUjian} />
 
-        <Stack.Screen
-          name="HasilUjian"
-          component={HasilUjian}
-        />
-        <Stack.Screen
-          name="HistoryNilai"
-          component={HistoryNilai}
-        />
+        <Stack.Screen name="HasilUjian" component={HasilUjian} />
+        <Stack.Screen name="HistoryNilai" component={HistoryNilai} />
       </Stack.Navigator>
     </NavigationContainer>
   );
